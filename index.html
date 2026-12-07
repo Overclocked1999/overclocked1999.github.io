@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>dualstack — overclocked1999</title>
+<title>dualstack — Overclocked1999</title>
 <meta name="description" content="Developer at NeuroByte Technologies. Systems, security and web projects.">
 <style>
   :root {
@@ -88,7 +88,9 @@
     padding: 22px; display: flex; flex-direction: column;
   }
   .card.placeholder { border-style: dashed; }
-  .card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .card h3 { font-size: 1.1rem; margin-bottom: 6px; overflow-wrap: anywhere; }
+  a.card { color: var(--text); text-decoration: none; }
+  .contact-card .tag { margin-bottom: 6px; }
   .card p { color: var(--muted); font-size: .93rem; flex: 1; }
   .card .links { margin-top: 14px; font-family: var(--mono); font-size: .85rem; display: flex; gap: 14px; }
 
@@ -107,8 +109,41 @@
   nav ul a.active { color: var(--accent); }
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.in { opacity: 1; transform: none; }
-  .skill { transition: transform .2s, border-color .2s, color .2s, box-shadow .2s; cursor: default; }
-  .skill:hover { transform: translateY(-3px); border-color: var(--accent); color: var(--accent); box-shadow: 0 6px 18px rgba(74,222,128,.15); }
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .group {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+    background: var(--panel);
+    transition: border-color .25s, transform .25s;
+  }
+  .group::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(260px circle at var(--gx,50%) var(--gy,0%), rgba(74,222,128,.12), transparent 70%);
+  }
+  .group:hover { border-color: #2b3644; transform: translateY(-3px); }
+  .group:hover::before { opacity: 1; }
+  .group-head {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .gi {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+    background: rgba(74,222,128,.1); color: var(--accent); font-size: .95rem; letter-spacing: 0;
+  }
+  .group .skills { gap: 8px; }
+  .skill {
+    display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 13px;
+    background: rgba(255,255,255,.02);
+    transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; cursor: default;
+  }
+  .skill i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c); transition: box-shadow .25s; }
+  .skill:hover {
+    transform: translateY(-2px); border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 10%, transparent);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .skill:hover i { box-shadow: 0 0 10px 2px var(--c); }
   .card, .featured { transition: transform .15s ease, border-color .2s, box-shadow .2s; transform-style: preserve-3d; will-change: transform; }
   .card:hover { border-color: var(--accent2); box-shadow: 0 12px 30px rgba(56,189,248,.12); }
   .featured:hover { box-shadow: 0 16px 40px rgba(74,222,128,.15); }
@@ -119,6 +154,10 @@
     .reveal { opacity: 1; transform: none; transition: none; }
     .card, .featured, .skill, .btn { transition: none; }
   }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: linear-gradient(135deg, rgba(74,222,128,.07), transparent 70%), var(--panel); }
+  .stat b { display: block; font-family: var(--mono); font-size: 2rem; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -139,11 +178,11 @@
 <header>
   <div class="wrap">
     <p class="prompt">$ whoami</p>
-    <h1><span id="typed">overclocked1999</span><span class="cursor">▌</span></h1>
-    <p class="role">Developer at <strong>NeuroByte Technologies</strong>, an independent organisation. I build systems software, security tooling and web applications.</p>
+    <h1><span id="typed">Overclocked1999</span><span class="cursor">▌</span></h1>
+    <p class="role">Developer at <strong>NeuroByte Technologies</strong>, an independent organisation. Working on high-performance systems, infrastructure and AI engineering, from the Linux kernel to the cloud.</p>
     <div class="cta">
       <a class="btn primary" href="#projects">View projects</a>
-      <a class="btn" href="https://github.com/overclocked1999" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </header>
@@ -151,18 +190,69 @@
 <section id="about">
   <div class="wrap">
     <h2>stack</h2>
-    <div class="skills">
-      <span class="skill">Rust</span>
-      <span class="skill">Go</span>
-      <span class="skill">C++</span>
-      <span class="skill">JavaScript</span>
-      <span class="skill">TypeScript</span>
-      <span class="skill">React</span>
-      <span class="skill">Java</span>
-      <span class="skill">Python</span>
-      <span class="skill">PHP</span>
-      <span class="skill">Linux</span>
-      <span class="skill">Git</span>
+    <div class="stats">
+      <div class="stat"><b data-count="1044">1,044</b><span>contributions this year</span></div>
+      <div class="stat"><b data-count="23">23</b><span>repositories</span></div>
+      <div class="stat"><b data-count="7">7</b><span>languages</span></div>
+    </div>
+    <div class="stack-grid">
+      <div class="group">
+        <div class="group-head"><span class="gi">λ</span>Languages</div>
+        <div class="skills">
+          <span class="skill" style="--c:#ffd43b"><i></i>Python</span>
+          <span class="skill" style="--c:#a8b9cc"><i></i>C</span>
+          <span class="skill" style="--c:#659ad2"><i></i>C++</span>
+          <span class="skill" style="--c:#9b4f96"><i></i>C#</span>
+          <span class="skill" style="--c:#f74c00"><i></i>Rust</span>
+          <span class="skill" style="--c:#4eaa25"><i></i>Bash</span>
+          <span class="skill" style="--c:#cc342d"><i></i>Ruby</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gi">⌬</span>Systems</div>
+        <div class="skills">
+          <span class="skill" style="--c:#fcc624"><i></i>Linux</span>
+          <span class="skill" style="--c:#c0c0c0"><i></i>Unix</span>
+          <span class="skill" style="--c:#0078d4"><i></i>Windows</span>
+          <span class="skill" style="--c:#4ade80"><i></i>SSH · DNS · TCP/IP</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gi">☁</span>Cloud</div>
+        <div class="skills">
+          <span class="skill" style="--c:#ff9900"><i></i>AWS</span>
+          <span class="skill" style="--c:#0089d6"><i></i>Azure</span>
+          <span class="skill" style="--c:#4285f4"><i></i>GCP</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gi">⚙</span>DevOps</div>
+        <div class="skills">
+          <span class="skill" style="--c:#2496ed"><i></i>Docker</span>
+          <span class="skill" style="--c:#326ce5"><i></i>Kubernetes</span>
+          <span class="skill" style="--c:#844fba"><i></i>Terraform</span>
+          <span class="skill" style="--c:#ee0000"><i></i>Ansible</span>
+          <span class="skill" style="--c:#2088ff"><i></i>GitHub Actions</span>
+          <span class="skill" style="--c:#fc6d26"><i></i>GitLab CI</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gi">◉</span>Observability</div>
+        <div class="skills">
+          <span class="skill" style="--c:#e6522c"><i></i>Prometheus</span>
+          <span class="skill" style="--c:#f46800"><i></i>Grafana</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-head"><span class="gi">⎇</span>Dev tools</div>
+        <div class="skills">
+          <span class="skill" style="--c:#f05032"><i></i>Git</span>
+          <span class="skill" style="--c:#fc6d26"><i></i>GitLab</span>
+          <span class="skill" style="--c:#a8b9cc"><i></i>GCC · Clang</span>
+          <span class="skill" style="--c:#512bd4"><i></i>.NET</span>
+          <span class="skill" style="--c:#f74c00"><i></i>Cargo</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -195,10 +285,11 @@
     </article>
 
     <div class="grid">
-      <article class="card placeholder">
-        <h3>Project Two</h3>
-        <p>Short description of what it does and why it matters.</p>
-        <div class="links"><a href="#">source →</a><a href="#">demo →</a></div>
+      <article class="card">
+        <span class="tag">TypeScript</span>
+        <h3>KoreAI v0.3.1</h3>
+        <p>Real-time streaming AI chat workspace on the NVIDIA Inference API, with automatic light/medium/heavy model routing, SSE streaming and local history.</p>
+        <div class="links"><a href="https://github.com/Overclocked1999/KoreAI-0.3.1" target="_blank" rel="noopener">source →</a></div>
       </article>
       <article class="card placeholder">
         <h3>Project Three</h3>
@@ -217,7 +308,18 @@
 <section id="contact">
   <div class="wrap">
     <h2>contact</h2>
-    <p style="color:var(--muted)">Find me on <a href="https://github.com/overclocked1999" target="_blank" rel="noopener">GitHub</a>, or reach out by <a href="mailto:you@example.com">email</a>.</p>
+    <div class="grid">
+      <a class="card contact-card" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">
+        <span class="tag">GitHub</span>
+        <h3>Overclocked1999</h3>
+        <p>Source code and ongoing work.</p>
+      </a>
+      <a class="card contact-card" href="mailto:gbennet.main@gmail.com">
+        <span class="tag">Email</span>
+        <h3>gbennet.main@gmail.com</h3>
+        <p>For collaboration, questions or opportunities.</p>
+      </a>
+    </div>
   </div>
 </section>
 
@@ -253,7 +355,7 @@
   // typing effect
   const el = document.getElementById('typed');
   if (!reduce) {
-    const words = [el.textContent, 'systems dev', 'security tooling', 'dualstack'];
+    const words = [el.textContent, 'systems engineer', 'infra & devops', 'dualstack'];
     let w = 0, i = words[0].length, del = true;
     setTimeout(function tick() {
       const word = words[w];
@@ -267,7 +369,27 @@
   }
 
   // scroll reveal
-  const items = document.querySelectorAll('section h2, .skill, .featured, .card, #contact p');
+  document.querySelectorAll('.group').forEach(g => g.addEventListener('pointermove', e => {
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+    g.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+  }));
+
+  // count-up stats
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, end = +el.dataset.count;
+    if (reduce) return;
+    const t0 = performance.now(), dur = 1400;
+    (function step(t) {
+      const p = Math.min((t - t0) / dur, 1), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v.toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }), { threshold: .5 });
+  document.querySelectorAll('[data-count]').forEach(n => cio.observe(n));
+
+  const items = document.querySelectorAll('section h2, .stat, .group, .featured, .card, .contact-card');
   items.forEach((n, k) => { n.classList.add('reveal'); n.style.transitionDelay = (k % 6) * 50 + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
