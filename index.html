@@ -158,11 +158,43 @@
   .stat { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: linear-gradient(135deg, rgba(74,222,128,.07), transparent 70%), var(--panel); }
   .stat b { display: block; font-family: var(--mono); font-size: 2rem; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: .85rem; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin: 18px 0 6px; }
+  .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16/10; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .4s, opacity .3s; opacity: .85; }
+  .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px; font-family: var(--mono); font-size: .72rem; color: var(--text); text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+  .shot:hover { border-color: var(--accent); }
+  .shot:hover img { transform: scale(1.06); opacity: 1; }
+  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,7,10,.92); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 40px 70px; animation: fade .2s; }
+  #lightbox[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  #lightbox figure { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #lightbox img { max-width: 100%; max-height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #lightbox figcaption { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  .lb-btn { position: absolute; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lb-close { top: 16px; right: 16px; font-size: 1rem; }
+  .lb-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 14px; top: 50%; transform: translateY(-50%); }
+  .ipcheck { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-family: var(--mono); font-size: .82rem; color: var(--muted); }
+  .ipcheck .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .ipcheck.v6 { border-color: rgba(74,222,128,.5); color: var(--text); }
+  .ipcheck.v6 .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .ipcheck.v4 .dot { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+  .ipcheck b { color: var(--accent); font-weight: 600; }
+  .ipcheck.v4 b { color: #fbbf24; }
+  @media (max-width: 560px) { #lightbox { padding: 60px 12px; } .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; } }
 </style>
 </head>
 <body>
 <div id="glow"></div>
 <div id="progress"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
+  <button class="lb-btn lb-close" aria-label="Close">✕</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-next" aria-label="Next">›</button>
+</div>
 
 <nav>
   <div class="wrap">
@@ -184,6 +216,7 @@
       <a class="btn primary" href="#projects">View projects</a>
       <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">GitHub</a>
     </div>
+    <div id="ipcheck" class="ipcheck"><span class="dot"></span><span class="iptext">checking your connection…</span></div>
   </div>
 </header>
 
@@ -263,7 +296,7 @@
 
     <article class="featured">
       <span class="tag">Featured</span>
-      <h3>HOLY OMEGA</h3>
+      <h3><a href="OMEGA/" style="color:inherit">HOLY OMEGA</a></h3>
       <p>A native C++23 defensive security console for Windows. Everything runs in the terminal: no browser, no Electron, no Python.</p>
       <ul class="features">
         <li>Vulnerability scanning with NVD CVE + CISA KEV sync</li>
@@ -275,12 +308,17 @@
         <li>Tamper-evident audit log with a SHA-256 hash chain</li>
         <li>Incident correlation, timelines and reports</li>
       </ul>
+            <div class="gallery">
+        <button class="shot" data-i="0"><img src="assets/omega-boot.png" alt="HOLY OMEGA boot animation rendered in the terminal" loading="lazy"><span>Boot animation</span></button>
+        <button class="shot" data-i="1"><img src="assets/omega-dashboard.png" alt="HOLY OMEGA dashboard with alerts, posture and live feed" loading="lazy"><span>Dashboard</span></button>
+        <button class="shot" data-i="2"><img src="assets/omega-counterattack.png" alt="COUNTER-ATTACK screen with containment proposal and automated allowlist" loading="lazy"><span>COUNTER-ATTACK</span></button>
+        <button class="shot" data-i="3"><img src="assets/omega-proposal.png" alt="Manual containment proposal with action types" loading="lazy"><span>Containment actions</span></button>
+      </div>
       <div class="stack">
         <span>C++23</span><span>FTXUI</span><span>CMake</span><span>vcpkg</span><span>SQLite</span><span>llama.cpp</span><span>FFmpeg</span>
       </div>
       <div class="card-links links" style="margin-top:18px;font-family:var(--mono);font-size:.85rem;display:flex;gap:14px">
-        <a href="#">source →</a>
-        <a href="#">docs →</a>
+        <a href="OMEGA/">full project page →</a>
       </div>
     </article>
 
@@ -374,6 +412,45 @@
     g.style.setProperty('--gx', (e.clientX - r.left) + 'px');
     g.style.setProperty('--gy', (e.clientY - r.top) + 'px');
   }));
+
+  // screenshot lightbox
+  const shots = [...document.querySelectorAll('.shot')];
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
+  let cur = 0, lastFocus = null;
+  const show = i => {
+    cur = (i + shots.length) % shots.length;
+    const im = shots[cur].querySelector('img');
+    lbImg.src = im.src; lbImg.alt = im.alt;
+    lbCap.textContent = `${shots[cur].querySelector('span').textContent} — ${cur + 1}/${shots.length}`;
+  };
+  const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  shots.forEach((b, i) => b.addEventListener('click', () => open(i)));
+  lb.querySelector('.lb-close').onclick = close;
+  lb.querySelector('.lb-prev').onclick = () => show(cur - 1);
+  lb.querySelector('.lb-next').onclick = () => show(cur + 1);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
+  // IPv4 / IPv6 visitor check
+  (async () => {
+    const box = document.getElementById('ipcheck'), txt = box.querySelector('.iptext');
+    const get = async url => {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
+      try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); return (await r.json()).ip; }
+      finally { clearTimeout(t); }
+    };
+    try {
+      const ip = await get('https://api64.ipify.org?format=json');
+      if (ip.includes(':')) { box.classList.add('v6'); txt.innerHTML = 'you reached this page over <b>IPv6</b>'; }
+      else { box.classList.add('v4'); txt.innerHTML = 'you are on <b>IPv4</b> — this site also serves IPv6'; }
+    } catch { box.hidden = true; }
+  })();
 
   // count-up stats
   const cio = new IntersectionObserver(es => es.forEach(e => {

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOLY OMEGA — dualstack</title>
+<meta name="description" content="HOLY OMEGA: a native C++23 defensive security console for Windows that runs entirely in the terminal.">
+<style>
+  :root {
+    --bg: #0b0e12; --panel: #11161d; --line: #1f2731; --text: #d7dde4; --muted: #7d8894;
+    --accent: #4ade80; --accent2: #38bdf8; --red: #ef4444;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  #glow { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(500px circle at var(--mx,50%) var(--my,20%), rgba(239,68,68,.07), transparent 60%); }
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: linear-gradient(90deg,var(--red),var(--accent)); z-index: 20; }
+  nav, header, main, footer { position: relative; z-index: 1; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,14,18,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  .logo { font-family: var(--mono); font-weight: 700; color: var(--text); }
+  .logo span { color: var(--accent); }
+  .back { font-family: var(--mono); font-size: .9rem; color: var(--muted); }
+  .back:hover { color: var(--text); text-decoration: none; }
+
+  header { padding: 80px 0 48px; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; padding: 4px 10px; border-radius: 4px; background: var(--red); color: #fff; margin-bottom: 18px; }
+  h1 { font-family: var(--mono); font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1; letter-spacing: -.02em; }
+  h1 .o { color: var(--red); text-shadow: 0 0 30px rgba(239,68,68,.45); }
+  .lead { color: var(--muted); font-size: 1.2rem; max-width: 62ch; margin-top: 18px; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .pills span { font-family: var(--mono); font-size: .8rem; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--accent2); }
+
+  .hero-shot { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(239,68,68,.1); cursor: zoom-in; padding: 0; background: #000; display: block; width: 100%; }
+  .hero-shot img { display: block; width: 100%; height: auto; transition: transform .5s; }
+  .hero-shot:hover img { transform: scale(1.015); }
+
+  .layout { display: grid; grid-template-columns: 200px 1fr; gap: 48px; padding: 40px 0 80px; }
+  aside { position: sticky; top: 80px; align-self: start; font-family: var(--mono); font-size: .85rem; }
+  aside p { color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+  aside ul { list-style: none; border-left: 1px solid var(--line); }
+  aside li a { display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 1px solid transparent; color: var(--muted); }
+  aside li a:hover { color: var(--text); text-decoration: none; }
+  aside li a.active { color: var(--accent); border-left-color: var(--accent); }
+  aside li.sub a { padding-left: 26px; font-size: .8rem; }
+
+  article section { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+  article section:last-child { border-bottom: none; }
+  h2 { font-family: var(--mono); font-size: 1.05rem; color: var(--accent); margin-bottom: 18px; font-weight: 600; }
+  h2::before { content: "// "; color: var(--muted); }
+  h3 { font-size: 1.1rem; margin: 28px 0 10px; scroll-margin-top: 80px; }
+  p { margin-bottom: 14px; }
+  article p, article li { color: #c3cad2; }
+  ol, article ul { padding-left: 22px; margin-bottom: 14px; }
+  article li { margin-bottom: 6px; }
+  code { font-family: var(--mono); font-size: .86em; background: #1a212b; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: #e5e7eb; }
+  strong { color: var(--text); }
+
+  .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .mod { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--panel); transition: border-color .2s, transform .2s; }
+  .mod:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .mod h4 { font-family: var(--mono); font-size: .9rem; color: var(--text); margin-bottom: 6px; }
+  .mod.red h4 { color: var(--red); }
+  .mod p { font-size: .9rem; color: var(--muted); margin: 0; }
+
+  .code { position: relative; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: #070a0d; overflow: hidden; }
+  .code .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .code .dots { display: flex; gap: 6px; }
+  .code .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a323d; }
+  .code .dots i:first-child { background: var(--red); opacity: .7; }
+  .copy { font-family: var(--mono); font-size: .72rem; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+  .copy:hover { color: var(--accent); border-color: var(--accent); }
+  pre { padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: .86rem; line-height: 1.7; color: #e5e7eb; }
+  pre .c { color: #5b6673; }
+  pre .p { color: var(--accent); user-select: none; }
+
+  .opts { display: grid; gap: 8px; margin: 12px 0 18px; }
+  .opt { display: flex; gap: 14px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .92rem; }
+  .opt code { flex-shrink: 0; }
+  .opt span { color: var(--muted); }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+  .key { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+  kbd { font-family: var(--mono); font-size: .8rem; padding: 3px 8px; border: 1px solid #2b3644; border-bottom-width: 3px; border-radius: 6px; background: var(--panel); color: var(--text); }
+
+  .note { border-left: 3px solid #fbbf24; background: rgba(251,191,36,.06); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0 18px; }
+  .note p { margin: 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 10px; }
+  .steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: .8rem; background: rgba(74,222,128,.12); color: var(--accent); }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16/10; text-align: left; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .4s, opacity .3s; opacity: .85; }
+  .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; font-family: var(--mono); font-size: .78rem; color: var(--text); background: linear-gradient(transparent, rgba(0,0,0,.9)); }
+  .shot:hover { border-color: var(--accent); }
+  .shot:hover img { transform: scale(1.05); opacity: 1; }
+  .shot:focus-visible, .hero-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .doc { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
+  .doc b { font-family: var(--mono); font-size: .85rem; display: block; margin-bottom: 4px; color: var(--text); }
+  .doc span { font-size: .88rem; color: var(--muted); }
+
+  #lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,7,10,.94); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 40px 70px; animation: fade .2s; }
+  #lightbox[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  #lightbox figure { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #lightbox img { max-width: 100%; max-height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: 8px; }
+  #lightbox figcaption { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  .lb-btn { position: absolute; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lb-close { top: 16px; right: 16px; font-size: 1rem; }
+  .lb-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 14px; top: 50%; transform: translateY(-50%); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; font-family: var(--mono); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
+  @media (max-width: 560px) { #lightbox { padding: 60px 12px; } .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; } .opt { flex-direction: column; gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="progress"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
+  <button class="lb-btn lb-close" aria-label="Close">✕</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-next" aria-label="Next">›</button>
+</div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="../">dual<span>stack</span></a>
+    <a class="back" href="../#projects">← all projects</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="badge">FEATURED PROJECT</span>
+    <h1>HOLY <span class="o">OMEGA</span></h1>
+    <p class="lead">A native <strong>C++23 defensive security console</strong> for Windows. Everything runs in the terminal (FTXUI): no browser, no Electron, no Python, no external video player.</p>
+    <div class="pills">
+      <span>C++23</span><span>FTXUI</span><span>CMake</span><span>Ninja</span><span>vcpkg</span><span>SQLite</span><span>llama.cpp</span><span>CUDA</span><span>FFmpeg</span><span>mTLS · TLS 1.3</span>
+    </div>
+    <button class="hero-shot" data-i="1" aria-label="Open the dashboard screenshot">
+      <img src="../assets/omega-dashboard.png" alt="HOLY OMEGA dashboard with alerts by severity, posture, system status and live feed">
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <aside>
+      <p>Contents</p>
+      <ul>
+        <li><a href="#modules">Modules</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#build">Build</a></li>
+        <li><a href="#run">Run</a></li>
+        <li class="sub"><a href="#ai-model">AI model</a></li>
+        <li class="sub"><a href="#endpoints">Endpoints</a></li>
+        <li><a href="#documentation">Documentation</a></li>
+      </ul>
+    </aside>
+
+    <article>
+      <section id="modules">
+        <h2>modules</h2>
+        <div class="modules">
+          <div class="mod reveal"><h4>Dashboard</h4><p>Live feed, open alerts, response actions, endpoint and AI status.</p></div>
+          <div class="mod reveal"><h4>Vulnerabilities</h4><p>Local software inventory, NVD CVE sync plus the CISA KEV catalog, CPE matching.</p></div>
+          <div class="mod reveal"><h4>Secrets</h4><p>Scans files and folders for credentials. Output is redacted; findings keep only an HMAC fingerprint, never the raw secret.</p></div>
+          <div class="mod reveal"><h4>Network</h4><p>Live TCP/UDP table, listeners, DNS (ETW, admin only), beacon detection, PCAP/PCAPNG and Zeek import. OBSERVED vs INFERRED labels.</p></div>
+          <div class="mod reveal"><h4>Endpoints</h4><p>Explicitly enrolled agents over mTLS (TLS 1.3): isolate, release, inventory, notification.</p></div>
+          <div class="mod red reveal"><h4>COUNTER-ATTACK</h4><p>Defensive containment only, in MONITOR, ASSISTED or AUTOMATED mode.</p></div>
+          <div class="mod reveal"><h4>Incidents</h4><p>Correlation, timeline, notes, Markdown/JSON reports.</p></div>
+          <div class="mod reveal"><h4>AI</h4><p>Local llama.cpp assistant (GGUF model, offline). Secrets are redacted before anything reaches the model.</p></div>
+          <div class="mod reveal"><h4>Audit</h4><p>Append-only audit log with a SHA-256 hash chain and in-app verification.</p></div>
+          <div class="mod reveal"><h4>Media</h4><p>MP4 playback in the terminal (FFmpeg decode, half-block / ASCII colour / mono rendering).</p></div>
+        </div>
+      </section>
+
+      <section id="screenshots">
+        <h2>screenshots</h2>
+        <div class="gallery">
+          <button class="shot reveal" data-i="0"><img src="../assets/omega-boot.png" alt="HOLY OMEGA boot animation rendered in the terminal with half-block characters" loading="lazy"><span>Boot animation (half-block render)</span></button>
+          <button class="shot reveal" data-i="1"><img src="../assets/omega-dashboard.png" alt="HOLY OMEGA dashboard with alerts, posture and live feed" loading="lazy"><span>Dashboard</span></button>
+          <button class="shot reveal" data-i="2"><img src="../assets/omega-counterattack.png" alt="COUNTER-ATTACK screen with containment proposal and automated allowlist" loading="lazy"><span>COUNTER-ATTACK + automated allowlist</span></button>
+          <button class="shot reveal" data-i="3"><img src="../assets/omega-proposal.png" alt="Manual containment proposal listing the available action types" loading="lazy"><span>Manual containment proposal</span></button>
+        </div>
+      </section>
+
+      <section id="build">
+        <h2>build</h2>
+        <p><strong>Requirements:</strong> Visual Studio 2022 (MSVC, C++ workload), CMake ≥ 3.28, Ninja. vcpkg is vendored in <code>third_party/vcpkg</code>. Dependencies are listed in <code>vcpkg.json</code>. llama.cpp is vendored and built as C++17.</p>
+        <p>From an "x64 Native Tools Command Prompt for VS 2022":</p>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre><span class="p">&gt; </span>cmake --preset release
+<span class="p">&gt; </span>cmake --build build/release
+<span class="p">&gt; </span>ctest --preset release            <span class="c"># or build\release\bin\omega_tests.exe</span>
+<span class="p">&gt; </span>build\release\bin\omega_bench.exe</pre>
+        </div>
+        <h3>CMake options</h3>
+        <div class="opts">
+          <div class="opt"><code>OMEGA_ENABLE_AI</code><span>Default ON.</span></div>
+          <div class="opt"><code>OMEGA_ENABLE_CUDA</code><span>ON only when the CUDA toolkit is found.</span></div>
+          <div class="opt"><code>OMEGA_BUILD_TESTS</code><span>Build the test suite.</span></div>
+          <div class="opt"><code>OMEGA_BUILD_BENCHMARKS</code><span>Build the benchmarks.</span></div>
+          <div class="opt"><code>OMEGA_WARNINGS_AS_ERRORS</code><span>Treat compiler warnings as errors.</span></div>
+        </div>
+        <p>Outputs in <code>build/release/bin</code>: <code>holy_omega.exe</code> (console), <code>omega_agent.exe</code> (endpoint agent), plus <code>assets/</code> and <code>config/</code> copied next to them.</p>
+      </section>
+
+      <section id="run">
+        <h2>run</h2>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre><span class="p">&gt; </span>holy_omega                       <span class="c"># console (boot animation first)</span>
+<span class="p">&gt; </span>holy_omega --no-boot             <span class="c"># skip the boot animation</span>
+<span class="p">&gt; </span>holy_omega --play taunt.mp4 [--mode half|ascii|mono] [--loop]
+<span class="p">&gt; </span>holy_omega --config &lt;file&gt;       <span class="c"># alternative configuration</span></pre>
+        </div>
+        <div class="keys">
+          <div class="key"><kbd>F1</kbd>–<kbd>F10</kbd> switch screens</div>
+          <div class="key"><kbd>Tab</kbd> / <kbd>←↑↓→</kbd> move</div>
+          <div class="key"><kbd>Enter</kbd> activate</div>
+          <div class="key"><kbd>Ctrl</kbd>+<kbd>Q</kbd> quit</div>
+        </div>
+        <div class="note"><p>Run the console <strong>as administrator</strong> for full capability. Without elevation it still works, but DNS ETW monitoring and firewall, hosts-file and account containment are unavailable. The console says so at startup, and those actions are refused instead of being faked.</p></div>
+        <p>Configuration lives in <code>%LOCALAPPDATA%\HOLY_OMEGA\holy_omega.json</code>. It is created on first run from <code>config/holy_omega.json</code>. Data (SQLite WAL database, logs, evidence, reports, PKI) sits beside it unless <code>paths.*</code> overrides it.</p>
+
+        <h3 id="ai-model">AI model</h3>
+        <p>Put a GGUF chat model (e.g. a 3–8B instruct model, Q4_K_M) in <code>%LOCALAPPDATA%\HOLY_OMEGA\models\</code> and set <code>ai.model_file</code> to its file name.</p>
+        <p>When built with the CUDA toolkit present (<code>OMEGA_ENABLE_CUDA</code>, on by default when found) the AI runs on the GPU — set <code>ai.gpu_layers</code> to the number of layers to offload (99 = all). A GPU build needs the CUDA runtime DLLs (<code>cudart64_*.dll</code>, <code>cublas64_*.dll</code>, <code>cublasLt64_*.dll</code>) either on the PATH or copied next to <code>holy_omega.exe</code>. Without a GPU or CUDA, set <code>ai.gpu_layers</code> to 0 for CPU inference.</p>
+
+        <h3 id="endpoints">Endpoints</h3>
+        <ol class="steps">
+          <li>In the console (F6 Endpoints) press <strong>Create enrollment ticket</strong> (single use), or <strong>Create fleet ticket</strong> to enroll many machines with one reusable, time-boxed ticket. The console shows a ready-to-paste command.</li>
+          <li>On each endpoint, in an <strong>elevated</strong> prompt, paste: <code>omega_agent enroll &lt;ticket&gt; --yes</code>.</li>
+          <li><code>omega_agent run</code> connects in the foreground. Nothing is installed as a service and nothing starts automatically.</li>
+          <li><code>omega_agent unenroll</code> lifts any isolation and deletes the identity. Revoking from the console rejects the agent's certificate.</li>
+        </ol>
+        <p>Copy <code>omega_agent.exe</code> together with its <code>assets/animations</code> folder (used for console notifications).</p>
+        <p>From the console you can, on <strong>enrolled</strong> endpoints only: isolate/release, request an inventory, send a notification, <strong>TAUNT ALL</strong> (broadcast an animation to every connected agent at once), and push a <strong>fleet IP block</strong> (COUNTER-ATTACK → <code>block_ip_fleet</code>). The console never reaches machines that have not enrolled.</p>
+      </section>
+
+      <section id="documentation">
+        <h2>documentation</h2>
+        <div class="docs">
+          <div class="doc"><b>ARCHITECTURE.md</b><span>Modules, threading, data and protocol.</span></div>
+          <div class="doc"><b>COUNTER_ATTACK.md</b><span>Containment modes, policies, executors, safeguards.</span></div>
+          <div class="doc"><b>SECURITY.md</b><span>Security boundaries, secrets handling, known limitations.</span></div>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../">← dualstack.work.gd</a>
+    <span>HOLY OMEGA · by Overclocked1999</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  addEventListener('pointermove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  // progress bar + active contents link
+  const bar = document.getElementById('progress');
+  const tocLinks = [...document.querySelectorAll('aside a')];
+  const targets = tocLinks.map(a => document.querySelector(a.getAttribute('href')));
+  const onScroll = () => {
+    const h = document.documentElement;
+    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+    let cur = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 140) cur = i; });
+    tocLinks.forEach((a, i) => a.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // copy buttons
+  document.querySelectorAll('.code').forEach(block => {
+    const btn = block.querySelector('.copy');
+    btn.addEventListener('click', async () => {
+      const text = [...block.querySelector('pre').childNodes]
+        .filter(n => !(n.classList && (n.classList.contains('p') || n.classList.contains('c'))))
+        .map(n => n.textContent).join('').split('\n').map(l => l.trimEnd()).join('\n');
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'copied ✓'; }
+      catch { btn.textContent = 'failed'; }
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  });
+
+  // reveal
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach((n, k) => { n.style.transitionDelay = (k % 4) * 60 + 'ms'; io.observe(n); });
+
+  // lightbox
+  const shots = [...document.querySelectorAll('.gallery .shot')];
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
+  let cur = 0, lastFocus = null;
+  const show = i => {
+    cur = (i + shots.length) % shots.length;
+    const im = shots[cur].querySelector('img');
+    lbImg.src = im.src; lbImg.alt = im.alt;
+    lbCap.textContent = `${shots[cur].querySelector('span').textContent} — ${cur + 1}/${shots.length}`;
+  };
+  const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  document.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => open(+b.dataset.i)));
+  lb.querySelector('.lb-close').onclick = close;
+  lb.querySelector('.lb-prev').onclick = () => show(cur - 1);
+  lb.querySelector('.lb-next').onclick = () => show(cur + 1);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
