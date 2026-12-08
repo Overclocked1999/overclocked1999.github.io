@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dualstack-mcp — dualstack</title>
+<meta name="description" content="dualstack-mcp: network and web security diagnostics for AI assistants, as an MCP server and a CLI.">
+<style>
+  :root {
+    --bg: #0b0e12; --panel: #11161d; --line: #1f2731; --text: #d7dde4; --muted: #7d8894;
+    --accent: #4ade80; --accent2: #38bdf8; --red: #4ade80;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  #glow { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(500px circle at var(--mx,50%) var(--my,20%), rgba(74,222,128,.07), transparent 60%); }
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: linear-gradient(90deg,var(--red),var(--accent)); z-index: 20; }
+  nav, header, main, footer { position: relative; z-index: 1; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,14,18,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  .logo { font-family: var(--mono); font-weight: 700; color: var(--text); }
+  .logo span { color: var(--accent); }
+  .back { font-family: var(--mono); font-size: .9rem; color: var(--muted); }
+  .back:hover { color: var(--text); text-decoration: none; }
+
+  header { padding: 80px 0 48px; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; padding: 4px 10px; border-radius: 4px; background: var(--red); color: #052e16; margin-bottom: 18px; }
+  h1 { font-family: var(--mono); font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1; letter-spacing: -.02em; }
+  h1 .o { color: var(--red); text-shadow: 0 0 30px rgba(74,222,128,.45); }
+  .lead { color: var(--muted); font-size: 1.2rem; max-width: 62ch; margin-top: 18px; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .pills span { font-family: var(--mono); font-size: .8rem; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--accent2); }
+
+  .hero-shot { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(74,222,128,.12); cursor: zoom-in; padding: 0; background: #000; display: block; width: 100%; }
+  .hero-shot img { display: block; width: 100%; height: auto; transition: transform .5s; }
+  .hero-shot:hover img { transform: scale(1.015); }
+
+  .layout { display: grid; grid-template-columns: 200px 1fr; gap: 48px; padding: 40px 0 80px; }
+  aside { position: sticky; top: 80px; align-self: start; font-family: var(--mono); font-size: .85rem; }
+  aside p { color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+  aside ul { list-style: none; border-left: 1px solid var(--line); }
+  aside li a { display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 1px solid transparent; color: var(--muted); }
+  aside li a:hover { color: var(--text); text-decoration: none; }
+  aside li a.active { color: var(--accent); border-left-color: var(--accent); }
+  aside li.sub a { padding-left: 26px; font-size: .8rem; }
+
+  article section { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+  article section:last-child { border-bottom: none; }
+  h2 { font-family: var(--mono); font-size: 1.05rem; color: var(--accent); margin-bottom: 18px; font-weight: 600; }
+  h2::before { content: "// "; color: var(--muted); }
+  h3 { font-size: 1.1rem; margin: 28px 0 10px; scroll-margin-top: 80px; }
+  p { margin-bottom: 14px; }
+  article p, article li { color: #c3cad2; }
+  ol, article ul { padding-left: 22px; margin-bottom: 14px; }
+  article li { margin-bottom: 6px; }
+  code { font-family: var(--mono); font-size: .86em; background: #1a212b; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: #e5e7eb; }
+  strong { color: var(--text); }
+
+  .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .mod { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--panel); transition: border-color .2s, transform .2s; }
+  .mod:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .mod h4 { font-family: var(--mono); font-size: .9rem; color: var(--text); margin-bottom: 6px; }
+  .mod.red h4 { color: var(--red); }
+  .mod p { font-size: .9rem; color: var(--muted); margin: 0; }
+
+  .code { position: relative; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: #070a0d; overflow: hidden; }
+  .code .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .code .dots { display: flex; gap: 6px; }
+  .code .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a323d; }
+  .code .dots i:first-child { background: var(--red); opacity: .7; }
+  .copy { font-family: var(--mono); font-size: .72rem; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+  .copy:hover { color: var(--accent); border-color: var(--accent); }
+  pre { padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: .86rem; line-height: 1.7; color: #e5e7eb; }
+  pre .c { color: #5b6673; }
+  pre .p { color: var(--accent); user-select: none; }
+
+  .opts { display: grid; gap: 8px; margin: 12px 0 18px; }
+  .opt { display: flex; gap: 14px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: .92rem; }
+  .opt code { flex-shrink: 0; }
+  .opt span { color: var(--muted); }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+  .key { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+  kbd { font-family: var(--mono); font-size: .8rem; padding: 3px 8px; border: 1px solid #2b3644; border-bottom-width: 3px; border-radius: 6px; background: var(--panel); color: var(--text); }
+
+  .note { border-left: 3px solid #fbbf24; background: rgba(251,191,36,.06); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0 18px; }
+  .note p { margin: 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 10px; }
+  .steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: .8rem; background: rgba(74,222,128,.12); color: var(--accent); }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16/10; text-align: left; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .4s, opacity .3s; opacity: .85; }
+  .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; font-family: var(--mono); font-size: .78rem; color: var(--text); background: linear-gradient(transparent, rgba(0,0,0,.9)); }
+  .shot:hover { border-color: var(--accent); }
+  .shot:hover img { transform: scale(1.05); opacity: 1; }
+  .shot:focus-visible, .hero-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .doc { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
+  .doc b { font-family: var(--mono); font-size: .85rem; display: block; margin-bottom: 4px; color: var(--text); }
+  .doc span { font-size: .88rem; color: var(--muted); }
+
+  #lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,7,10,.94); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 40px 70px; animation: fade .2s; }
+  #lightbox[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  #lightbox figure { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #lightbox img { max-width: 100%; max-height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: 8px; }
+  #lightbox figcaption { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  .lb-btn { position: absolute; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lb-close { top: 16px; right: 16px; font-size: 1rem; }
+  .lb-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 14px; top: 50%; transform: translateY(-50%); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; font-family: var(--mono); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
+  @media (max-width: 560px) { #lightbox { padding: 60px 12px; } .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; } .opt { flex-direction: column; gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; animation: none !important; } }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn { font-family: var(--mono); font-size: .9rem; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line); color: var(--text); background: var(--panel); transition: transform .15s, border-color .2s; }
+  .btn:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--red); }
+  .btn.primary { background: var(--red); color: #052e16; border-color: var(--red); font-weight: 700; }
+  .flow { font-family: var(--mono); font-size: .8rem; line-height: 1.6; color: #c3cad2; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--panel); }
+  .stat b { display: block; font-family: var(--mono); font-size: 1.6rem; color: var(--red); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  .gallery .shot.tall { aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="progress"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
+  <button class="lb-btn lb-close" aria-label="Close">✕</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-next" aria-label="Next">›</button>
+</div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="../">dual<span>stack</span></a>
+    <a class="back" href="../#projects">← all projects</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="badge">OPEN SOURCE · MCP SERVER</span>
+    <h1>dualstack<span class="o">-mcp</span></h1>
+    <p class="lead"><strong>Network and web security diagnostics for AI assistants.</strong> Ask Claude, Cursor or any MCP client to "check my site" and get real answers about IPv4/IPv6 reachability, TLS certificates, security headers, email authentication, DNS and open ports, with a grade and a prioritised list of fixes. It also runs as a CLI and in CI pipelines.</p>
+    <div class="pills">
+      <span>TypeScript</span><span>Model Context Protocol</span><span>Node.js</span><span>zod</span><span>Vitest</span><span>GitHub Actions</span><span>npm</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">View on GitHub →</a>
+      <a class="btn" href="#setup">Add it to Claude</a>
+    </div>
+    <button class="hero-shot" data-i="0" aria-label="Open the MCP Inspector screenshot">
+      <img src="../assets/dsmcp-inspector.png" alt="dualstack-mcp running a security headers audit inside the MCP Inspector">
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <aside>
+      <p>Contents</p>
+      <ul>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#safety">Safe by default</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li class="sub"><a href="#cli">CLI &amp; CI</a></li>
+        <li><a href="#quality">Quality</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+      </ul>
+    </aside>
+
+    <article>
+      <section id="tools">
+        <h2>tools</h2>
+        <div class="modules">
+          <div class="mod red reveal"><h4>site_audit</h4><p>One call runs every check below and returns an overall grade with the top fixes. The best first tool for "check my site".</p></div>
+          <div class="mod reveal"><h4>dualstack_check</h4><p>Resolves A and AAAA records and connects to each address: dual-stack, IPv4-only, IPv6-only or broken IPv6.</p></div>
+          <div class="mod reveal"><h4>tls_inspect</h4><p>Certificate trust, hostname coverage, expiry, chain, key, TLS version, cipher and ALPN.</p></div>
+          <div class="mod reveal"><h4>http_headers_audit</h4><p>Grades HSTS, CSP, framing, MIME sniffing, referrer and permissions policies, cookies, version leaks, HTTP/3 and security.txt, A+ to F.</p></div>
+          <div class="mod reveal"><h4>email_security</h4><p>MX, SPF (with the 10-lookup limit), DMARC, MTA-STS, TLS-RPT, DKIM and BIMI.</p></div>
+          <div class="mod reveal"><h4>dns_lookup</h4><p>Any common record type via the system resolver, Cloudflare, Google, Quad9 or a server you name.</p></div>
+          <div class="mod reveal"><h4>port_check</h4><p>Up to 25 TCP ports. Flags databases, caches and remote desktop exposed to the internet.</p></div>
+          <div class="mod reveal"><h4>Prompts</h4><p>Ready-made starting points: audit my site, check my email setup, and IPv6 readiness for a list of hosts.</p></div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <h2>safe by default</h2>
+        <p>An AI assistant can be steered by a malicious web page or file it reads. A naive network tool would then probe your router, your NAS or cloud metadata at 169.254.169.254. dualstack-mcp is built so that can't happen.</p>
+        <ol class="steps">
+          <li><strong>Public targets only.</strong> Private, loopback, link-local, carrier-grade NAT, unique-local IPv6 and IPv4-mapped forms of all of these are refused unless you opt in with <code>DUALSTACK_ALLOW_PRIVATE=1</code>.</li>
+          <li><strong>Checked at connection time.</strong> HTTP requests validate the address on every connection, including each redirect, with connection reuse disabled, so DNS rebinding can't slip a private address past the check.</li>
+          <li><strong>Read-only.</strong> Every tool is annotated read-only, <code>port_check</code> accepts at most 25 explicit ports, and nothing is written, sent or stored.</li>
+        </ol>
+      </section>
+
+      <section id="screenshots">
+        <h2>screenshots</h2>
+        <div class="gallery">
+          <button class="shot reveal" data-i="0"><img src="../assets/dsmcp-inspector.png" alt="Security headers audit in the MCP Inspector" loading="lazy"><span>In the MCP Inspector</span></button>
+          <button class="shot reveal" data-i="1"><img src="../assets/dsmcp-headers.png" alt="CLI security headers report graded D" loading="lazy"><span>Security headers</span></button>
+          <button class="shot reveal" data-i="2"><img src="../assets/dsmcp-tls.png" alt="TLS inspection of an expired certificate" loading="lazy"><span>Expired certificate</span></button>
+          <button class="shot reveal" data-i="3"><img src="../assets/dsmcp-email.png" alt="Email security report" loading="lazy"><span>Email security</span></button>
+          <button class="shot reveal" data-i="4"><img src="../assets/dsmcp-dns.png" alt="DNS records table" loading="lazy"><span>DNS lookup</span></button>
+          <button class="shot reveal" data-i="5"><img src="../assets/dsmcp-ports.png" alt="Port check flagging exposed PostgreSQL and Redis" loading="lazy"><span>Port check</span></button>
+        </div>
+        <p style="margin-top:14px;color:var(--muted);font-size:.9rem">Captured against local demo servers and a demo DNS zone, so every kind of finding is shown without pointing at anyone's real site.</p>
+      </section>
+
+      <section id="setup">
+        <h2>setup</h2>
+        <p>Requires Node.js 20 or newer. Clients run it with <code>npx</code>, so there's nothing to install.</p>
+        <h3>Claude Code</h3>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre><span class="p">$ </span>claude mcp add dualstack -- npx -y dualstack-mcp</pre>
+        </div>
+        <h3>Claude Desktop, Cursor, VS Code</h3>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre>{
+  "mcpServers": {
+    "dualstack": {
+      "command": "npx",
+      "args": ["-y", "dualstack-mcp"]
+    }
+  }
+}</pre>
+        </div>
+
+        <h3 id="cli">CLI &amp; CI</h3>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre><span class="p">$ </span>npx dualstack-mcp audit   example.com
+<span class="p">$ </span>npx dualstack-mcp email   example.com --selector google
+<span class="p">$ </span>npx dualstack-mcp headers https://example.com --fail-under 85   <span class="c"># exit code 2 in CI if the grade drops</span></pre>
+        </div>
+      </section>
+
+      <section id="quality">
+        <h2>quality</h2>
+        <div class="stats">
+          <div class="stat"><b>89</b><span>tests</span></div>
+          <div class="stat"><b>7</b><span>tools</span></div>
+          <div class="stat"><b>3</b><span>Node versions in CI</span></div>
+        </div>
+        <p>Tests run against real local TCP, HTTP and HTTPS servers with throwaway certificates and an injected DNS resolver, plus an end-to-end MCP client test. They caught two real security bugs before release: pooled connections skipping the address check, and non-existent domains being reported as missing SPF/DMARC.</p>
+      </section>
+
+      <section id="roadmap">
+        <h2>roadmap</h2>
+        <ul>
+          <li>DNSSEC validation status</li>
+          <li>OCSP stapling and certificate transparency checks</li>
+          <li>TLS inspection of every A/AAAA address, not just the first</li>
+          <li>Streamable HTTP transport for remote use</li>
+        </ul>
+        <p>Contributions are welcome. Most new checks are a single file in <code>src/tools/</code>. See <a href="https://github.com/Overclocked1999/dualstack-mcp/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>.</p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../">← dualstack.work.gd</a>
+    <span>dualstack-mcp · by Overclocked1999 · <a href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  addEventListener('pointermove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  // progress bar + active contents link
+  const bar = document.getElementById('progress');
+  const tocLinks = [...document.querySelectorAll('aside a')];
+  const targets = tocLinks.map(a => document.querySelector(a.getAttribute('href')));
+  const onScroll = () => {
+    const h = document.documentElement;
+    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+    let cur = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 140) cur = i; });
+    tocLinks.forEach((a, i) => a.classList.toggle('active', i === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // copy buttons
+  document.querySelectorAll('.code').forEach(block => {
+    const btn = block.querySelector('.copy');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const text = [...block.querySelector('pre').childNodes]
+        .filter(n => !(n.classList && (n.classList.contains('p') || n.classList.contains('c'))))
+        .map(n => n.textContent).join('').split('\n').map(l => l.trimEnd()).join('\n');
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'copied ✓'; }
+      catch { btn.textContent = 'failed'; }
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  });
+
+  // reveal
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach((n, k) => { n.style.transitionDelay = (k % 4) * 60 + 'ms'; io.observe(n); });
+
+  // lightbox
+  const shots = [...document.querySelectorAll('.gallery .shot')];
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
+  let cur = 0, lastFocus = null;
+  const show = i => {
+    cur = (i + shots.length) % shots.length;
+    const im = shots[cur].querySelector('img');
+    lbImg.src = im.src; lbImg.alt = im.alt;
+    lbCap.textContent = `${shots[cur].querySelector('span').textContent} — ${cur + 1}/${shots.length}`;
+  };
+  const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  document.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => open(+b.dataset.i)));
+  lb.querySelector('.lb-close').onclick = close;
+  lb.querySelector('.lb-prev').onclick = () => show(cur - 1);
+  lb.querySelector('.lb-next').onclick = () => show(cur + 1);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>
