@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What a code review of KoreAI found, and how it was fixed — dualstack</title>
+<meta name="description" content="A keyword router that matched &quot;capital&quot; as &quot;api&quot;, a chat that drifted to the expensive model, and storage writes on every token. Notes from reworking an AI chat app.">
+<link rel="canonical" href="https://dualstack.work.gd/articles/what-a-code-review-of-koreai-found/">
+<link rel="alternate" type="application/rss+xml" title="dualstack articles" href="https://dualstack.work.gd/articles/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What a code review of KoreAI found, and how it was fixed — dualstack">
+<meta property="og:description" content="A keyword router that matched &quot;capital&quot; as &quot;api&quot;, a chat that drifted to the expensive model, and storage writes on every token. Notes from reworking an AI chat app.">
+<meta property="og:url" content="https://dualstack.work.gd/articles/what-a-code-review-of-koreai-found/">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/koreai-review-answer.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--bg:#0b0e12;--panel:#11161d;--line:#1f2731;--text:#d7dde4;--muted:#7d8894;--accent:#4ade80;--accent2:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+  a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}.wide{max-width:1000px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,14,18,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:1000px}
+  .logo{font-family:var(--mono);font-weight:700;color:var(--text)}.logo span{color:var(--accent)}
+  nav ul{list-style:none;display:flex;gap:20px;font-family:var(--mono);font-size:.88rem}nav ul a{color:var(--muted)}nav ul a.on,nav ul a:hover{color:var(--text);text-decoration:none}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+  header.hero{padding:64px 0 28px}.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px}
+  .lede{color:var(--muted);font-size:1.12rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-family:var(--mono);font-size:.74rem;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--accent2);background:var(--panel)}
+  .cover{margin:26px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cover img{display:block;width:100%}
+  article.post{padding:10px 0 50px;font-size:1.04rem}
+  article.post p,article.post ul,article.post ol,article.post blockquote{margin:0 0 18px}
+  article.post ul,article.post ol{padding-left:24px}article.post li{margin-bottom:6px}
+  article.post h2{font-size:1.45rem;margin:42px 0 14px;letter-spacing:-.01em}article.post h3{font-size:1.15rem;margin:30px 0 10px}
+  .anchor{color:var(--line);margin-right:8px;font-family:var(--mono);text-decoration:none}h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
+  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#1a212b;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c3cad2;background:rgba(74,222,128,.05);border-radius:0 8px 8px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
+  figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
+  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#070a0d;overflow:hidden}
+  .code .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .copy{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer}.copy:hover{color:var(--accent);border-color:var(--accent)}
+  pre{padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.6}
+  .hljs-keyword,.hljs-built_in,.hljs-type{color:#c4a7ff}.hljs-string,.hljs-regexp{color:#a5e3a0}.hljs-number,.hljs-literal{color:#f7b77a}.hljs-comment{color:#5f6b75;font-style:italic}.hljs-title,.hljs-title.function_{color:#7dc8ff}.hljs-attr,.hljs-property,.hljs-variable,.hljs-params{color:#e6c07b}.hljs-meta{color:#f28fad}
+  .post-foot{border-top:1px solid var(--line);padding:26px 0 10px;display:grid;gap:18px}
+  .author{display:flex;gap:14px;align-items:center}.av{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-weight:700}
+  .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pn a{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:.92rem}.pn small{display:block;color:var(--muted);font-family:var(--mono);font-size:.72rem}.pn .next{text-align:right}
+  .cta-box{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;background:var(--panel)}.cta-box strong{display:block;margin-bottom:4px}
+  .list{display:grid;gap:16px;padding:10px 0 60px}
+  .card{display:grid;grid-template-columns:220px 1fr;gap:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent);text-decoration:none}
+  .card .thumb{background:#000 center/cover no-repeat;min-height:150px}.card .body{padding:18px 20px 18px 0}
+  .card h2{font-size:1.2rem;color:var(--text);margin:6px 0 6px;line-height:1.3}.card p{color:var(--muted);font-size:.95rem}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.filters button{font-family:var(--mono);font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.filters button.on{border-color:var(--accent);color:var(--accent)}
+  #lightbox{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.94);display:flex;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}#lightbox[hidden]{display:none}#lightbox img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-family:var(--mono);font-size:.84rem}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1000px}
+  @media(max-width:640px){.card{grid-template-columns:1fr}.card .body{padding:0 18px 18px}.card .thumb{min-height:170px}.pn{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="lightbox" hidden><img alt=""></div>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/#contact">contact</a></li></ul></div></nav>
+<main class="wrap">
+<header class="hero">
+  <span class="eyebrow">Article</span>
+  <h1>What a code review of KoreAI found, and how it was fixed</h1>
+  <p class="lede">A keyword router that matched &quot;capital&quot; as &quot;api&quot;, a chat that drifted to the expensive model, and storage writes on every token. Notes from reworking an AI chat app.</p>
+  <div class="meta"><span>by <a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></span><span>7 December 2026</span><span>2 min read</span></div>
+  <div class="tags" style="margin-top:12px"><span class="tag">nextjs</span><span class="tag">ai</span><span class="tag">performance</span></div>
+  <div class="cover"><img src="/assets/articles/koreai-review-answer.png" alt="KoreAI answering a question with a code block"></div>
+</header>
+<article class="post">
+<p><a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">KoreAI</a> is a streaming AI chat workspace built with Next.js. Before calling it finished, I had it reviewed line by line. These are the problems that mattered, in the order they would have hurt users.</p>
+<h2 id="1-the-router-matched-words-inside-words"><a class="anchor" href="#1-the-router-matched-words-inside-words" aria-hidden="true">#</a>1. The router matched words inside words</h2><p>In Auto mode KoreAI sorts each message into a Light, Medium or Heavy tier and picks a model to match. The first version decided with substring checks, so a question about the <em>capital</em> of France contained <code>api</code>, &quot;trust&quot; contained <code>rust</code>, and &quot;latest&quot; contained <code>test</code>.</p>
+<p>The fix was to build every keyword list as a word-boundary pattern:</p>
+<div class="code"><div class="bar"><span>ts</span><button class="copy" type="button">copy</button></div><pre><code class="hljs"><span class="hljs-keyword">const</span> <span class="hljs-title function_">words</span> = (<span class="hljs-params"><span class="hljs-attr">list</span>: <span class="hljs-built_in">string</span>[]</span>) =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">RegExp</span>(<span class="hljs-string">`\\b(?:<span class="hljs-subst">${list.join(<span class="hljs-string">&quot;|&quot;</span>)}</span>)\\b`</span>, <span class="hljs-string">&quot;i&quot;</span>);
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">CODE</span> = <span class="hljs-title function_">words</span>([<span class="hljs-string">&quot;function&quot;</span>, <span class="hljs-string">&quot;class&quot;</span>, <span class="hljs-string">&quot;import&quot;</span>, <span class="hljs-comment">/* … */</span>]);</code></pre></div><p>A small change, but routing decides cost and speed for every message.</p>
+<h2 id="2-auto-mode-drifted-to-heavy-on-long-chats"><a class="anchor" href="#2-auto-mode-drifted-to-heavy-on-long-chats" aria-hidden="true">#</a>2. Auto mode drifted to Heavy on long chats</h2><p>The classifier read the whole conversation. Once any earlier message mentioned code or architecture, every later message kept scoring as Heavy, so a long, casual chat ended up slow and expensive. Now only the latest user message is classified.</p>
+<h2 id="3-saving-on-every-token"><a class="anchor" href="#3-saving-on-every-token" aria-hidden="true">#</a>3. Saving on every token</h2><p>Chats are kept in browser storage. The original code wrote the whole conversation on every streamed token, which on a long answer means hundreds of synchronous writes and visible stutter. Saves are now coalesced, at most one every 400 ms, and flushed when the page closes; the screen itself repaints once per animation frame.</p>
+<h2 id="4-stop-left-a-blank-message"><a class="anchor" href="#4-stop-left-a-blank-message" aria-hidden="true">#</a>4. Stop left a blank message</h2><p>Pressing <em>Stop</em> before the first token arrived left an empty assistant bubble in the history. Now an empty reply is removed, and a partial one is kept and marked as stopped.</p>
+<h2 id="5-buttons-that-did-nothing"><a class="anchor" href="#5-buttons-that-did-nothing" aria-hidden="true">#</a>5. Buttons that did nothing</h2><p>Several controls in the interface were decoration: they rendered but had no behaviour. Every one now works or was removed. A UI that lies about what it can do costs more trust than a missing feature.</p>
+<p></p><figure><button class="zoom" type="button" aria-label="Enlarge image"><img src="/assets/articles/koreai-review-settings.png" alt="Settings, including bring-your-own-key" loading="lazy"></button><figcaption>Settings: model choice and bring-your-own API key</figcaption></figure><p></p>
+<h2 id="6-paying-for-strangers-39-usage"><a class="anchor" href="#6-paying-for-strangers-39-usage" aria-hidden="true">#</a>6. Paying for strangers&#39; usage</h2><p>A public demo with a server-side key is an invitation to burn through it. KoreAI now has a per-visitor rate limit on the shared key, and users can paste their own key to lift it. Their key stays in their browser and is sent only with their own requests.</p>
+<h2 id="takeaways"><a class="anchor" href="#takeaways" aria-hidden="true">#</a>Takeaways</h2><ul>
+<li>Read your heuristics with real sentences, not test words.</li>
+<li>Anything that runs per token runs hundreds of times per answer.</li>
+<li>Test the unhappy paths: stop, retry, empty, offline.</li>
+</ul>
+<p>The full change list is in the <a href="https://github.com/Overclocked1999/KoreAI" target="_blank" rel="noopener">repository</a>.</p>
+
+</article>
+<div class="post-foot">
+  <div class="author"><div class="av">O</div><div><strong><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></strong><br><small style="color:var(--muted)">Developer at NeuroByte Technologies; builds HOLY OMEGA, KoreAI and dualstack-mcp.</small></div></div>
+  <div class="pn"><span></span><a class="next" href="/articles/hardening-an-mcp-server-against-prompt-injected-probes/"><small>newer →</small>Hardening an MCP server against prompt-injected network probes</a></div>
+  <div class="cta-box"><strong>Write for dualstack</strong>Have something on systems, security or infrastructure worth sharing? Articles are Markdown files submitted by pull request. <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">How to contribute →</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/edit/main/articles/_posts/2026-12-07-what-a-code-review-of-koreai-found.md" target="_blank" rel="noopener">Suggest an edit to this article</a></div>
+</div>
+</main>
+<footer><div class="wrap"><a href="/">← dualstack.work.gd</a><span><a href="/articles/feed.xml">RSS</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">write for dualstack</a></span></div></footer>
+<script>
+(()=>{const b=document.getElementById('progress');if(b)addEventListener('scroll',()=>{const h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+document.querySelectorAll('.code').forEach(c=>{const btn=c.querySelector('.copy');btn&&btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').innerText);btn.textContent='copied ✓'}catch{btn.textContent='failed'}setTimeout(()=>btn.textContent='copy',1500)})});
+const lb=document.getElementById('lightbox');if(lb){const im=lb.querySelector('img');document.querySelectorAll('figure .zoom img').forEach(i=>i.parentElement.addEventListener('click',()=>{im.src=i.src;im.alt=i.alt;lb.hidden=false}));lb.addEventListener('click',()=>lb.hidden=true);addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})}
+const f=document.querySelector('.filters');if(f){f.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const tag=t.dataset.tag;document.querySelectorAll('.card').forEach(c=>{c.hidden=!!tag&&!c.dataset.tags.split(',').includes(tag)})})}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "dualstack-site",
+  "private": true,
+  "type": "module",
+  "description": "dualstack.work.gd: static site; articles are built from Markdown",
+  "scripts": {
+    "build": "node scripts/build-articles.mjs"
+  },
+  "devDependencies": {
+    "marked": "^15.0.0",
+    "highlight.js": "^11.10.0"
+  }
+}

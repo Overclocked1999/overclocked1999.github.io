@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>dualstack articles</title>
+<link>https://dualstack.work.gd/articles/</link>
+<atom:link href="https://dualstack.work.gd/articles/feed.xml" rel="self" type="application/rss+xml"/>
+<description>Systems, security and networking articles from dualstack.work.gd</description>
+<language>en</language>
+<item>
+  <title>Hardening an MCP server against prompt-injected network probes</title>
+  <link>https://dualstack.work.gd/articles/hardening-an-mcp-server-against-prompt-injected-probes/</link>
+  <guid>https://dualstack.work.gd/articles/hardening-an-mcp-server-against-prompt-injected-probes/</guid>
+  <pubDate>Tue, 08 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>An AI model that can run network checks can be talked into scanning your own LAN. How dualstack-mcp blocks that, and the keep-alive bug its tests found.</description>
+</item>
+<item>
+  <title>What a code review of KoreAI found, and how it was fixed</title>
+  <link>https://dualstack.work.gd/articles/what-a-code-review-of-koreai-found/</link>
+  <guid>https://dualstack.work.gd/articles/what-a-code-review-of-koreai-found/</guid>
+  <pubDate>Mon, 07 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>A keyword router that matched &quot;capital&quot; as &quot;api&quot;, a chat that drifted to the expensive model, and storage writes on every token. Notes from reworking an AI chat app.</description>
+</item>
+</channel>
+</rss>

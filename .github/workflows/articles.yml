@@ -1,0 +1,31 @@
+name: Build articles
+
+# Rebuilds articles/ from articles/_posts/*.md after a merge to main,
+# and checks that a pull request's article builds before it is merged.
+on:
+  push:
+    branches: [main]
+    paths: ["articles/_posts/**", "scripts/build-articles.mjs", "package.json"]
+  pull_request:
+    paths: ["articles/_posts/**", "scripts/build-articles.mjs"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Commit the built pages
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles
+          git diff --cached --quiet || (git commit -m "Build articles" && git push)
