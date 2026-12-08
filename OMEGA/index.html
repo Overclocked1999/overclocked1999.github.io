@@ -306,6 +306,7 @@
   // copy buttons
   document.querySelectorAll('.code').forEach(block => {
     const btn = block.querySelector('.copy');
+    if (!btn) return;
     btn.addEventListener('click', async () => {
       const text = [...block.querySelector('pre').childNodes]
         .filter(n => !(n.classList && (n.classList.contains('p') || n.classList.contains('c'))))
