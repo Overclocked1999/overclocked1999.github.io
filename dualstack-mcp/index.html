@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>dualstack-mcp — dualstack</title>
-<meta name="description" content="dualstack-mcp: network and web security diagnostics for AI assistants, as an MCP server and a CLI.">
+<meta name="description" content="dualstack-mcp: network and web security diagnostics for AI assistants, as an MCP server, a CLI and a GitHub Action. On npm, the MCP Registry and the GitHub Marketplace.">
 <style>
   :root {
     --bg: #0b0e12; --panel: #11161d; --line: #1f2731; --text: #d7dde4; --muted: #7d8894;
@@ -143,6 +143,14 @@
   .stat b { display: block; font-family: var(--mono); font-size: 1.6rem; color: var(--red); line-height: 1.1; }
   .stat span { color: var(--muted); font-size: .85rem; }
   .gallery .shot.tall { aspect-ratio: auto; }
+  .gallery .shot.tall img { height: auto; }
+  .where { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-top: 26px; }
+  .w { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); transition: border-color .2s, transform .2s; }
+  .w:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+  .w b { display: block; font-family: var(--mono); font-size: .9rem; color: var(--text); }
+  .w span { font-size: .8rem; color: var(--muted); }
+  .tagm { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(74,222,128,.4); border-radius: 999px; padding: 2px 9px; vertical-align: middle; margin-left: 6px; }
+  .gallery + h3, .gallery + p { margin-top: 24px; }
 </style>
 </head>
 <body>
@@ -164,17 +172,21 @@
 
 <header>
   <div class="wrap">
-    <span class="badge">OPEN SOURCE · MCP SERVER</span>
+    <span class="badge">OPEN SOURCE · MCP SERVER · GITHUB ACTION</span>
     <h1>dualstack<span class="o">-mcp</span></h1>
-    <p class="lead"><strong>Network and web security diagnostics for AI assistants.</strong> Ask Claude, Cursor or any MCP client to "check my site" and get real answers about IPv4/IPv6 reachability, TLS certificates, security headers, email authentication, DNS and open ports, with a grade and a prioritised list of fixes. It also runs as a CLI and in CI pipelines.</p>
-    <div class="pills">
-      <span>TypeScript</span><span>Model Context Protocol</span><span>Node.js</span><span>zod</span><span>Vitest</span><span>GitHub Actions</span><span>npm</span>
+    <p class="lead"><strong>Network and web security diagnostics for AI assistants, terminals and CI.</strong> Ask Claude, Cursor or any MCP client to "check my site" and get real answers about IPv4/IPv6 reachability, TLS certificates, security headers, email authentication, DNS and exposed ports. Run the same checks from the command line, or on every push with the GitHub Action.</p>
+    <div class="where">
+      <a class="w" href="https://www.npmjs.com/package/dualstack-mcp" target="_blank" rel="noopener"><b>npm</b><span>v0.5.0 · signed provenance</span></a>
+      <a class="w" href="https://registry.modelcontextprotocol.io/v0/servers?search=dualstack" target="_blank" rel="noopener"><b>MCP Registry</b><span>official server directory</span></a>
+      <a class="w" href="https://github.com/marketplace/actions/dualstack-mcp-site-audit" target="_blank" rel="noopener"><b>GitHub Marketplace</b><span>site audit Action</span></a>
+      <a class="w" href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener"><b>GitHub</b><span>MIT · 121 tests</span></a>
     </div>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">View on GitHub →</a>
-      <a class="btn" href="#setup">Add it to Claude</a>
+      <a class="btn primary" href="#setup">Add it to Claude</a>
+      <a class="btn" href="#action">Use the GitHub Action</a>
+      <a class="btn" href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">Source →</a>
     </div>
-    <button class="hero-shot" data-i="0" aria-label="Open the MCP Inspector screenshot">
+    <button class="hero-shot" aria-label="Open the MCP Inspector screenshot">
       <img src="../assets/dsmcp-inspector.png" alt="dualstack-mcp running a security headers audit inside the MCP Inspector">
     </button>
   </div>
@@ -187,12 +199,14 @@
       <ul>
         <li><a href="#tools">Tools</a></li>
         <li><a href="#safety">Safe by default</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
-        <li><a href="#setup">Setup</a></li>
-        <li class="sub"><a href="#cli">CLI &amp; CI</a></li>
+        <li><a href="#setup">Use it</a></li>
+        <li class="sub"><a href="#claude">In Claude</a></li>
+        <li class="sub"><a href="#cli">CLI</a></li>
         <li class="sub"><a href="#action">GitHub Action</a></li>
         <li class="sub"><a href="#probes">Home probes</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#quality">Quality</a></li>
+        <li><a href="#releases">Releases</a></li>
         <li><a href="#roadmap">Roadmap</a></li>
       </ul>
     </aside>
@@ -203,13 +217,14 @@
         <div class="modules">
           <div class="mod red reveal"><h4>site_audit</h4><p>One call runs every check below and returns an overall grade with the top fixes. The best first tool for "check my site".</p></div>
           <div class="mod reveal"><h4>dualstack_check</h4><p>Resolves A and AAAA records and connects to each address: dual-stack, IPv4-only, IPv6-only or broken IPv6.</p></div>
-          <div class="mod reveal"><h4>tls_inspect</h4><p>Certificate trust, hostname coverage, expiry, chain, key, TLS version, cipher and ALPN.</p></div>
+          <div class="mod reveal"><h4>tls_inspect</h4><p>Certificate trust, hostname coverage, expiry, chain, key, TLS version, cipher and ALPN, on up to four of a site's addresses.</p></div>
           <div class="mod reveal"><h4>http_headers_audit</h4><p>Grades HSTS, CSP, framing, MIME sniffing, referrer and permissions policies, cookies, version leaks, HTTP/3 and security.txt, A+ to F.</p></div>
           <div class="mod reveal"><h4>email_security</h4><p>MX, SPF (with the 10-lookup limit), DMARC, MTA-STS, TLS-RPT, DKIM and BIMI.</p></div>
           <div class="mod reveal"><h4>dns_lookup</h4><p>Any common record type via the system resolver, Cloudflare, Google, Quad9 or a server you name.</p></div>
           <div class="mod reveal"><h4>port_check</h4><p>Up to 25 TCP ports. Flags databases, caches and remote desktop exposed to the internet.</p></div>
-          <div class="mod reveal"><h4>Prompts</h4><p>Ready-made starting points: audit my site, check my email setup, and IPv6 readiness for a list of hosts.</p></div>
+          <div class="mod reveal"><h4>probe_status</h4><p>Live IPv4/IPv6 results from <a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">dualstack-probe</a> ESP32 devices inside your own network.</p></div>
         </div>
+        <p style="margin-top:16px">Plus ready-made prompts: audit my site, check my email setup, and IPv6 readiness for a list of hosts.</p>
       </section>
 
       <section id="safety">
@@ -217,33 +232,24 @@
         <p>An AI assistant can be steered by a malicious web page or file it reads. A naive network tool would then probe your router, your NAS or cloud metadata at 169.254.169.254. dualstack-mcp is built so that can't happen.</p>
         <ol class="steps">
           <li><strong>Public targets only.</strong> Private, loopback, link-local, carrier-grade NAT, unique-local IPv6 and IPv4-mapped forms of all of these are refused unless you opt in with <code>DUALSTACK_ALLOW_PRIVATE=1</code>.</li>
-          <li><strong>Checked at connection time.</strong> HTTP requests validate the address on every connection, including each redirect, with connection reuse disabled, so DNS rebinding can't slip a private address past the check.</li>
+          <li><strong>Checked at connection time.</strong> Every connection validates the address it actually connects to, including each redirect, with connection reuse disabled, so DNS rebinding can't slip a private address past the check.</li>
+          <li><strong>Probes by name only.</strong> The one tool that talks to your LAN only contacts the probe URLs you list yourself. The assistant chooses a probe by name and can never supply an address.</li>
           <li><strong>Read-only.</strong> Every tool is annotated read-only, <code>port_check</code> accepts at most 25 explicit ports, and nothing is written, sent or stored.</li>
         </ol>
-      </section>
-
-      <section id="screenshots">
-        <h2>screenshots</h2>
-        <div class="gallery">
-          <button class="shot reveal" data-i="0"><img src="../assets/dsmcp-inspector.png" alt="Security headers audit in the MCP Inspector" loading="lazy"><span>In the MCP Inspector</span></button>
-          <button class="shot reveal" data-i="1"><img src="../assets/dsmcp-headers.png" alt="CLI security headers report graded D" loading="lazy"><span>Security headers</span></button>
-          <button class="shot reveal" data-i="2"><img src="../assets/dsmcp-tls.png" alt="TLS inspection of an expired certificate" loading="lazy"><span>Expired certificate</span></button>
-          <button class="shot reveal" data-i="3"><img src="../assets/dsmcp-email.png" alt="Email security report" loading="lazy"><span>Email security</span></button>
-          <button class="shot reveal" data-i="4"><img src="../assets/dsmcp-dns.png" alt="DNS records table" loading="lazy"><span>DNS lookup</span></button>
-          <button class="shot reveal" data-i="5"><img src="../assets/dsmcp-ports.png" alt="Port check flagging exposed PostgreSQL and Redis" loading="lazy"><span>Port check</span></button>
-        </div>
-        <p style="margin-top:14px;color:var(--muted);font-size:.9rem">Captured against local demo servers and a demo DNS zone, so every kind of finding is shown without pointing at anyone's real site.</p>
+        <p>The full story, including the keep-alive bypass the tests caught: <a href="../articles/hardening-an-mcp-server-against-prompt-injected-probes/">Hardening an MCP server against prompt-injected network probes</a>.</p>
       </section>
 
       <section id="setup">
-        <h2>setup</h2>
-        <p>Requires Node.js 20 or newer. Clients run it with <code>npx</code>, so there's nothing to install.</p>
-        <h3>Claude Code</h3>
+        <h2>use it</h2>
+        <p>Requires Node.js 20 or newer. Everything runs through <code>npx</code>, so there's nothing to install.</p>
+
+        <h3 id="claude">In Claude and other MCP clients</h3>
+        <p>Claude Code:</p>
         <div class="code">
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
 <pre><span class="p">$ </span>claude mcp add dualstack -- npx -y dualstack-mcp</pre>
         </div>
-        <h3>Claude Desktop, Cursor, VS Code</h3>
+        <p>Claude Desktop, Cursor, VS Code (on Windows, use <code>"command": "cmd.exe"</code> with <code>"/c", "npx", …</code> in the args):</p>
         <div class="code">
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
 <pre>{
@@ -255,44 +261,93 @@
   }
 }</pre>
         </div>
+        <p>Then ask: <em>"Audit example.com and tell me what to fix first."</em></p>
 
-        <h3 id="cli">CLI &amp; CI</h3>
+        <h3 id="cli">On the command line</h3>
         <div class="code">
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
 <pre><span class="p">$ </span>npx dualstack-mcp audit   example.com
+<span class="p">$ </span>npx dualstack-mcp tls     example.com
 <span class="p">$ </span>npx dualstack-mcp email   example.com --selector google
-<span class="p">$ </span>npx dualstack-mcp headers https://example.com --fail-under B    <span class="c"># exit code 2 in CI if the grade drops</span></pre>
+<span class="p">$ </span>npx dualstack-mcp headers https://example.com --fail-under B   <span class="c"># exit code 2 if the grade drops</span>
+<span class="p">$ </span>npx dualstack-mcp audit   example.com --json                  <span class="c"># for scripts</span></pre>
         </div>
 
-        <h3 id="action">GitHub Action</h3>
-        <p>Audit your sites on every push and every week. The step fails below the grade you choose, and the job summary lists every grade and the top fixes.</p>
+        <h3 id="action">GitHub Action <span class="tagm">on the Marketplace</span></h3>
+        <p>Audit your sites on every push and every week. The step fails below the grade you choose, and the job summary lists every grade and the top fixes. It's listed on the <a href="https://github.com/marketplace/actions/dualstack-mcp-site-audit" target="_blank" rel="noopener">GitHub Marketplace</a>.</p>
         <div class="code">
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
-<pre>- uses: Overclocked1999/dualstack-mcp@v0.5.0
-  with:
-    targets: |
-      example.com
-      www.example.com
-    fail-under: B</pre>
+<pre><span class="c"># .github/workflows/site-audit.yml</span>
+name: Site audit
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"   <span class="c"># every Monday</span>
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Overclocked1999/dualstack-mcp@v0.5.0
+        with:
+          targets: |
+            example.com
+            www.example.com
+          fail-under: B</pre>
         </div>
+        <div class="opts">
+          <div class="opt"><code>targets</code><span>hostnames or URLs, separated by spaces, commas or new lines</span></div>
+          <div class="opt"><code>fail-under</code><span>fail below this score (0-100) or grade (A+ to F); leave empty to only report</span></div>
+          <div class="opt"><code>version</code><span>dualstack-mcp version from npm; defaults to the action's tag</span></div>
+          <div class="opt"><code>outputs</code><span><code>score</code> and <code>grade</code> of the lowest-scoring site, and <code>results</code> as JSON</span></div>
+        </div>
+        <div class="gallery"><button class="shot tall"><img src="../assets/dsmcp-action.png" alt="The action auditing dualstack.work.gd and github.com in a real CI run" loading="lazy"><span>A real run: this site scored C, github.com A</span></button></div>
 
         <h3 id="probes">Home network probes</h3>
-        <p><a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">dualstack-probe</a> is ESP32 firmware that checks IPv4/IPv6 reachability from inside your own network. List your probes and the <code>probe_status</code> tool answers "is IPv6 working at home right now?". Only the URLs you list are ever contacted.</p>
+        <p><a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">dualstack-probe</a> is ESP32 firmware that checks IPv4/IPv6 reachability from inside your own network every minute. List your probes and Claude can answer "is IPv6 working at home right now?".</p>
         <div class="code">
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
 <pre>"env": { "DUALSTACK_PROBES": "home=http://homelab-probe.local" }</pre>
         </div>
-        <div class="gallery"><button class="shot" data-i="6"><img src="../assets/probe-dashboard.png" alt="dualstack-probe dashboard showing IPv4 and IPv6 results per target" loading="lazy"><span>dualstack-probe dashboard (example data)</span></button></div>
+        <div class="gallery"><button class="shot"><img src="../assets/probe-dashboard.png" alt="dualstack-probe dashboard showing IPv4 and IPv6 results per target" loading="lazy"><span>dualstack-probe dashboard (example data)</span></button></div>
+      </section>
+
+      <section id="screenshots">
+        <h2>screenshots</h2>
+        <div class="gallery">
+          <button class="shot reveal"><img src="../assets/dsmcp-inspector.png" alt="Security headers audit in the MCP Inspector" loading="lazy"><span>In the MCP Inspector</span></button>
+          <button class="shot reveal"><img src="../assets/dsmcp-headers.png" alt="CLI security headers report graded D" loading="lazy"><span>Security headers</span></button>
+          <button class="shot reveal"><img src="../assets/dsmcp-tls.png" alt="TLS inspection of an expired certificate" loading="lazy"><span>Expired certificate</span></button>
+          <button class="shot reveal"><img src="../assets/dsmcp-email.png" alt="Email security report" loading="lazy"><span>Email security</span></button>
+          <button class="shot reveal"><img src="../assets/dsmcp-dns.png" alt="DNS records table" loading="lazy"><span>DNS lookup</span></button>
+          <button class="shot reveal"><img src="../assets/dsmcp-ports.png" alt="Port check flagging exposed PostgreSQL and Redis" loading="lazy"><span>Port check</span></button>
+          <button class="shot reveal"><img src="../assets/articles/domain-audit-before.png" alt="Site audit of dualstack.work.gd before its fixes, grade E" loading="lazy"><span>Auditing this site: E before the fixes</span></button>
+        </div>
+        <p style="margin-top:14px;color:var(--muted);font-size:.9rem">Most captures use local demo servers and a demo DNS zone, so every kind of finding is shown without pointing at anyone's real site.</p>
       </section>
 
       <section id="quality">
         <h2>quality</h2>
         <div class="stats">
-          <div class="stat"><b>120</b><span>tests</span></div>
+          <div class="stat"><b>121</b><span>tests</span></div>
           <div class="stat"><b>8</b><span>tools</span></div>
           <div class="stat"><b>3</b><span>Node versions in CI</span></div>
+          <div class="stat"><b>0</b><span>stored publish tokens</span></div>
         </div>
-        <p>Tests run against real local TCP, HTTP and HTTPS servers with throwaway certificates and an injected DNS resolver, plus an end-to-end MCP client test. They caught two real security bugs before release: pooled connections skipping the address check, and non-existent domains being reported as missing SPF/DMARC.</p>
+        <p>Tests run against real local TCP, HTTP and HTTPS servers with throwaway certificates and an injected DNS resolver, plus an end-to-end MCP client test. The GitHub Action is tested by running it against real sites on every change, and a contract test makes the probe firmware's own C++ code generate the JSON that the TypeScript tool must accept.</p>
+        <p>Releases are published from GitHub Actions with npm Trusted Publishing, so no npm token is stored anywhere and every version carries a signed provenance statement.</p>
+      </section>
+
+      <section id="releases">
+        <h2>releases</h2>
+        <div class="docs">
+          <div class="doc"><b>0.5.0</b><span>GitHub Action, <code>probe_status</code> for ESP32 probes, grades for <code>--fail-under</code>, MCP Registry listing.</span></div>
+          <div class="doc"><b>0.4.0</b><span>TLS on every address of a site (first outside contribution), example prompts for each tool.</span></div>
+          <div class="doc"><b>0.3.0</b><span>MCP prompts, HTTP/3 and security.txt checks.</span></div>
+          <div class="doc"><b>0.2.0</b><span>Site audit, email security, CLI.</span></div>
+          <div class="doc"><b>0.1.0</b><span>DNS, dual-stack, TLS, headers and port tools.</span></div>
+        </div>
+        <p style="margin-top:14px">Full notes in the <a href="https://github.com/Overclocked1999/dualstack-mcp/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p>
       </section>
 
       <section id="roadmap">
@@ -300,6 +355,7 @@
         <ul>
           <li>DNSSEC validation status</li>
           <li>OCSP stapling and certificate transparency checks</li>
+          <li>Audit history: what changed since the last run</li>
           <li>Streamable HTTP transport for remote use</li>
         </ul>
         <p>Contributions are welcome. Most new checks are a single file in <code>src/tools/</code>. See <a href="https://github.com/Overclocked1999/dualstack-mcp/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>.</p>
@@ -409,7 +465,10 @@
   };
   const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
   const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
-  document.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => open(+b.dataset.i)));
+  // Each thumbnail opens itself; the hero image opens its copy in the gallery.
+  shots.forEach((b, i) => b.addEventListener('click', () => open(i)));
+  const hero = document.querySelector('.hero-shot');
+  if (hero) hero.addEventListener('click', () => open(Math.max(0, shots.findIndex(b => b.querySelector('img').getAttribute('src') === hero.querySelector('img').getAttribute('src')))));
   lb.querySelector('.lb-close').onclick = close;
   lb.querySelector('.lb-prev').onclick = () => show(cur - 1);
   lb.querySelector('.lb-next').onclick = () => show(cur + 1);
