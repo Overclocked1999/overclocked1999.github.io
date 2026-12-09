@@ -190,6 +190,8 @@
         <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#setup">Setup</a></li>
         <li class="sub"><a href="#cli">CLI &amp; CI</a></li>
+        <li class="sub"><a href="#action">GitHub Action</a></li>
+        <li class="sub"><a href="#probes">Home probes</a></li>
         <li><a href="#quality">Quality</a></li>
         <li><a href="#roadmap">Roadmap</a></li>
       </ul>
@@ -259,15 +261,35 @@
           <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
 <pre><span class="p">$ </span>npx dualstack-mcp audit   example.com
 <span class="p">$ </span>npx dualstack-mcp email   example.com --selector google
-<span class="p">$ </span>npx dualstack-mcp headers https://example.com --fail-under 85   <span class="c"># exit code 2 in CI if the grade drops</span></pre>
+<span class="p">$ </span>npx dualstack-mcp headers https://example.com --fail-under B    <span class="c"># exit code 2 in CI if the grade drops</span></pre>
         </div>
+
+        <h3 id="action">GitHub Action</h3>
+        <p>Audit your sites on every push and every week. The step fails below the grade you choose, and the job summary lists every grade and the top fixes.</p>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre>- uses: Overclocked1999/dualstack-mcp@v0.5.0
+  with:
+    targets: |
+      example.com
+      www.example.com
+    fail-under: B</pre>
+        </div>
+
+        <h3 id="probes">Home network probes</h3>
+        <p><a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">dualstack-probe</a> is ESP32 firmware that checks IPv4/IPv6 reachability from inside your own network. List your probes and the <code>probe_status</code> tool answers "is IPv6 working at home right now?". Only the URLs you list are ever contacted.</p>
+        <div class="code">
+          <div class="bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy">copy</button></div>
+<pre>"env": { "DUALSTACK_PROBES": "home=http://homelab-probe.local" }</pre>
+        </div>
+        <div class="gallery"><button class="shot" data-i="6"><img src="../assets/probe-dashboard.png" alt="dualstack-probe dashboard showing IPv4 and IPv6 results per target" loading="lazy"><span>dualstack-probe dashboard (example data)</span></button></div>
       </section>
 
       <section id="quality">
         <h2>quality</h2>
         <div class="stats">
-          <div class="stat"><b>89</b><span>tests</span></div>
-          <div class="stat"><b>7</b><span>tools</span></div>
+          <div class="stat"><b>120</b><span>tests</span></div>
+          <div class="stat"><b>8</b><span>tools</span></div>
           <div class="stat"><b>3</b><span>Node versions in CI</span></div>
         </div>
         <p>Tests run against real local TCP, HTTP and HTTPS servers with throwaway certificates and an injected DNS resolver, plus an end-to-end MCP client test. They caught two real security bugs before release: pooled connections skipping the address check, and non-existent domains being reported as missing SPF/DMARC.</p>
@@ -278,7 +300,6 @@
         <ul>
           <li>DNSSEC validation status</li>
           <li>OCSP stapling and certificate transparency checks</li>
-          <li>TLS inspection of every A/AAAA address, not just the first</li>
           <li>Streamable HTTP transport for remote use</li>
         </ul>
         <p>Contributions are welcome. Most new checks are a single file in <code>src/tools/</code>. See <a href="https://github.com/Overclocked1999/dualstack-mcp/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>.</p>
