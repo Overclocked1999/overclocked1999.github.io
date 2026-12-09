@@ -65,7 +65,7 @@
 <body>
 <div id="progress"></div>
 <div id="lightbox" hidden><img alt=""></div>
-<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/#contact">contact</a></li></ul></div></nav>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
 <main class="wrap wide">
 <header class="hero">
   <span class="eyebrow">// articles</span>
@@ -86,7 +86,52 @@
 </div>
 <div class="cta-box" style="margin-bottom:60px"><strong>Write for dualstack</strong>Articles are Markdown files added by pull request, and the site builds itself. <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">Read the contributor guide →</a></div>
 </main>
-<footer><div class="wrap"><a href="/">← dualstack.work.gd</a><span><a href="/articles/feed.xml">RSS</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">write for dualstack</a></span></div></footer>
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
+  .sf-brand span{color:#4ade80}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
+  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#7d8894;text-decoration:none}
+  .sf a:hover{color:#38bdf8;text-decoration:none}
+  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
+  </div>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
 <script>
 (()=>{const b=document.getElementById('progress');if(b)addEventListener('scroll',()=>{const h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
 document.querySelectorAll('.code').forEach(c=>{const btn=c.querySelector('.copy');btn&&btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').innerText);btn.textContent='copied ✓'}catch{btn.textContent='failed'}setTimeout(()=>btn.textContent='copy',1500)})});

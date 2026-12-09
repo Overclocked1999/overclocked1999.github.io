@@ -64,7 +64,7 @@
   code { font-family: var(--mono); font-size: .86em; background: #1a212b; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: #e5e7eb; }
   strong { color: var(--text); }
 
-  .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
   .mod { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--panel); transition: border-color .2s, transform .2s; }
   .mod:hover { border-color: var(--accent); transform: translateY(-3px); }
   .mod h4 { font-family: var(--mono); font-size: .9rem; color: var(--text); margin-bottom: 6px; }
@@ -98,7 +98,7 @@
   .steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 10px; }
   .steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: .8rem; background: rgba(74,222,128,.12); color: var(--accent); }
 
-  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
   .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16/10; text-align: left; }
   .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .4s, opacity .3s; opacity: .85; }
   .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; font-family: var(--mono); font-size: .78rem; color: var(--text); background: linear-gradient(transparent, rgba(0,0,0,.9)); }
@@ -106,7 +106,7 @@
   .shot:hover img { transform: scale(1.05); opacity: 1; }
   .shot:focus-visible, .hero-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
   .doc { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--panel); }
   .doc b { font-family: var(--mono); font-size: .85rem; display: block; margin-bottom: 4px; color: var(--text); }
   .doc span { font-size: .88rem; color: var(--muted); }
@@ -129,6 +129,7 @@
   footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; font-family: var(--mono); }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
+  .layout > * { min-width: 0; }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
   @media (max-width: 560px) { #lightbox { padding: 60px 12px; } .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; } .opt { flex-direction: column; gap: 4px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } * { transition: none !important; animation: none !important; } }
@@ -157,7 +158,7 @@
 <nav>
   <div class="wrap">
     <a class="logo" href="../">dual<span>stack</span></a>
-    <a class="back" href="../#projects">← all projects</a>
+    <span style="display:flex;gap:18px"><a class="back" href="../#projects">← all projects</a><a class="back" href="../contact/">contact</a></span>
   </div>
 </nav>
 
@@ -304,12 +305,52 @@ useWorkspace() → localStorage (batched writes)</pre>
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a href="../">← dualstack.work.gd</a>
-    <span>KoreAI · by Overclocked1999 · <a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">live demo</a> · <a href="https://github.com/Overclocked1999/KoreAI" target="_blank" rel="noopener">GitHub</a></span>
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
+  .sf-brand span{color:#4ade80}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
+  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#7d8894;text-decoration:none}
+  .sf a:hover{color:#38bdf8;text-decoration:none}
+  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
   </div>
-</footer>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
 
 <script>
 (() => {

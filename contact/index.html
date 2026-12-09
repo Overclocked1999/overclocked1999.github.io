@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About &amp; contact — Overclocked1999</title>
+<meta name="description" content="Overclocked1999: software engineer working on systems, security and infrastructure. Open to roles at tech companies. Contact by email, GitHub or Discord.">
+<link rel="canonical" href="https://dualstack.work.gd/contact/">
+<meta property="og:title" content="About & contact — Overclocked1999">
+<meta property="og:description" content="Systems, security and infrastructure engineer. Open to roles at tech companies.">
+<meta property="og:url" content="https://dualstack.work.gd/contact/">
+<style>
+  :root {
+    --bg: #0b0e12; --panel: #11161d; --panel2: #0e1319; --line: #1f2731; --text: #d7dde4; --muted: #7d8894;
+    --accent: #4ade80; --accent2: #38bdf8; --amber: #fbbf24;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+  #glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(520px circle at var(--mx,50%) var(--my,20%), rgba(74,222,128,.07), transparent 60%); }
+  nav, header, section, footer { position: relative; z-index: 1; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,14,18,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  .logo { font-family: var(--mono); font-weight: 700; color: var(--text); }
+  .logo span { color: var(--accent); }
+  nav ul { list-style: none; display: flex; gap: 22px; font-size: .92rem; }
+  nav ul a { color: var(--muted); }
+  nav ul a:hover, nav ul a.on { color: var(--text); text-decoration: none; }
+  nav ul a.on { color: var(--accent); }
+
+  /* hero */
+  header { padding: 84px 0 56px; }
+  .prompt { font-family: var(--mono); color: var(--accent); font-size: .95rem; margin-bottom: 14px; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.3rem); line-height: 1.08; letter-spacing: -.02em; max-width: 18ch; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--muted); font-size: 1.15rem; margin-top: 16px; max-width: 62ch; }
+  .lede strong { color: var(--text); font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(74,222,128,.45); background: rgba(74,222,128,.07); font-family: var(--mono); font-size: .85rem; }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(74,222,128,.7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+  .cta { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: .9rem; padding: 10px 18px; border-radius: 6px; border: 1px solid var(--line); color: var(--text); background: var(--panel); transition: transform .15s, box-shadow .2s; }
+  .btn.primary { background: var(--accent); color: #062b14; border-color: var(--accent); font-weight: 700; }
+  .btn:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(74,222,128,.2); }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 40px; }
+  h2 { font-family: var(--mono); font-size: 1rem; color: var(--accent); margin-bottom: 26px; font-weight: 600; }
+  h2::before { content: "// "; color: var(--muted); }
+  h3 { font-size: 1.05rem; margin-bottom: 6px; }
+
+  /* about */
+  .about { display: grid; grid-template-columns: 1.55fr 1fr; gap: 34px; align-items: start; }
+  .story p { margin-bottom: 16px; color: #c3cad2; font-size: 1.04rem; }
+  .story p:first-child::first-letter { font-family: var(--mono); color: var(--accent); }
+  .story strong { color: var(--text); }
+  .facts { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; position: sticky; top: 80px; }
+  .facts .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel2); font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .facts .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a333e; }
+  .facts .bar i:nth-child(1) { background: #f87171; } .facts .bar i:nth-child(2) { background: var(--amber); } .facts .bar i:nth-child(3) { background: var(--accent); }
+  .facts .bar span { margin-left: 8px; }
+  .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; padding: 18px 18px 20px; font-family: var(--mono); font-size: .86rem; }
+  .facts dt { color: var(--muted); }
+  .facts dt::after { content: ":"; }
+  .facts dd { color: var(--text); }
+  .facts dd.hi { color: var(--accent); }
+  .facts .clock { border-top: 1px solid var(--line); padding: 12px 18px; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+  .facts .clock b { color: var(--accent2); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* looking for */
+  .looking { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--panel); transition: border-color .2s, transform .2s; }
+  .tile:hover { border-color: #2b3644; transform: translateY(-3px); }
+  .tile .k { font-family: var(--mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; display: block; }
+  .tile p { color: var(--muted); font-size: .94rem; }
+  .note { margin-top: 18px; color: var(--muted); font-size: .95rem; }
+
+  /* hobbies */
+  .hobbies { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .hobby { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: linear-gradient(160deg, rgba(56,189,248,.06), transparent 55%), var(--panel); }
+  .hobby .ic { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: rgba(56,189,248,.1); color: var(--accent2); margin-bottom: 12px; }
+  .hobby svg { width: 20px; height: 20px; }
+  .hobby p { color: var(--muted); font-size: .92rem; }
+
+  /* contact */
+  .reach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 16px; }
+  .rc { position: relative; display: flex; gap: 16px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--panel); transition: border-color .2s, transform .2s, box-shadow .2s; }
+  .rc:hover { border-color: var(--accent2); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(56,189,248,.1); }
+  @media (min-width: 880px) { .rc.primary { grid-column: 1 / -1; } }
+  .rc.primary { border-color: rgba(74,222,128,.5); background: linear-gradient(160deg, rgba(74,222,128,.08), transparent 60%), var(--panel); }
+  .rc .ic { flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: rgba(74,222,128,.1); color: var(--accent); }
+  .rc .ic svg { width: 22px; height: 22px; }
+  .rc .body { min-width: 0; flex: 1; }
+  .rc .label { font-family: var(--mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rc .val { display: block; font-family: var(--mono); font-size: .9rem; color: var(--text); margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .rc p { color: var(--muted); font-size: .9rem; }
+  .rc .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-family: var(--mono); font-size: .78rem; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .chip.go { background: rgba(74,222,128,.1); border-color: rgba(74,222,128,.4); color: var(--accent); }
+
+  #toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 40; font-family: var(--mono); font-size: .85rem; padding: 10px 16px; border-radius: 8px; background: var(--panel); border: 1px solid var(--accent); color: var(--text); transition: opacity .2s, transform .2s; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 800px) { .about { grid-template-columns: 1fr; } .facts { position: static; } }
+  @media (max-width: 560px) { nav ul { gap: 14px; font-size: .85rem; } header { padding: 60px 0 40px; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .status .dot { animation: none; } .rc, .tile, .btn { transition: none; } }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="/">dual<span>stack</span></a>
+    <ul>
+      <li><a href="/#projects">projects</a></li>
+      <li><a href="/articles/">articles</a></li>
+      <li><a href="#about" data-sec="about">about</a></li>
+      <li><a href="#reach" data-sec="reach">contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <p class="prompt">$ cat about.md</p>
+    <h1>Hi, I'm <em>Overclocked1999</em>. I build systems, security tools and infrastructure.</h1>
+    <p class="lede">Software engineer and Computer Science master's student, born in <strong>Greece</strong> and now based in <strong>California</strong>. I currently develop at <strong>NeuroByte Technologies</strong> and I'm looking for my next role at a tech company.</p>
+    <div class="status"><span class="dot"></span>Open to work · full-time roles at tech companies</div>
+    <div class="cta">
+      <a class="btn primary" href="mailto:overclocked1999@gmail.com?subject=Hello%20from%20dualstack.work.gd">Email me</a>
+      <a class="btn" href="#reach">All contacts</a>
+      <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <h2>about me</h2>
+    <div class="about">
+      <div class="story">
+        <p>I like software that sits close to the machine: things that have to be fast, correct and safe. Most of what I build lives somewhere between the operating system, the network and the people defending them.</p>
+        <p>My biggest project is <a href="/OMEGA/"><strong>HOLY OMEGA</strong></a>, a native C++23 defensive security console for Windows with vulnerability and secret scanning, live network monitoring, endpoint agents over mTLS and an offline AI assistant. I also built <a href="/KoreAI/"><strong>KoreAI</strong></a>, a streaming AI workspace in Next.js, and <a href="/dualstack-mcp/"><strong>dualstack-mcp</strong></a>, an open-source MCP server that gives AI assistants safe network and web security diagnostics.</p>
+        <p>I work across Rust, C++, Go, TypeScript and Python, and I'm comfortable on Linux, in the cloud and in CI pipelines. Away from the editor I'm usually wiring up microcontrollers or adding another box to the homelab.</p>
+        <p>I'm now looking for a full-time role at a tech company where I can work on <strong>systems, security or infrastructure</strong> with a team that cares about getting the details right.</p>
+      </div>
+      <aside class="facts" aria-label="Quick facts">
+        <div class="bar"><i></i><i></i><i></i><span>whoami --verbose</span></div>
+        <dl>
+          <dt>name</dt><dd>Overclocked1999</dd>
+          <dt>age</dt><dd>28</dd>
+          <dt>from</dt><dd>Greece</dd>
+          <dt>based</dt><dd>California, USA</dd>
+          <dt>study</dt><dd>CS master's</dd>
+          <dt>now</dt><dd>Developer @ NeuroByte</dd>
+          <dt>focus</dt><dd>systems · security · infra</dd>
+          <dt>status</dt><dd class="hi">open to work</dd>
+        </dl>
+        <div class="clock">local time in California: <b id="clock">--:--</b></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="looking">
+  <div class="wrap">
+    <h2>what i'm looking for</h2>
+    <div class="looking">
+      <div class="tile"><span class="k">Systems</span><h3>Low-level &amp; performance</h3><p>Native code in C++ or Rust, networking, OS internals, tools where speed and correctness matter.</p></div>
+      <div class="tile"><span class="k">Security</span><h3>Defensive engineering</h3><p>Detection, hardening, secure-by-default tooling, and finding the bug before someone else does.</p></div>
+      <div class="tile"><span class="k">Infrastructure</span><h3>Platform &amp; DevOps</h3><p>Linux, containers, Kubernetes, CI/CD and observability for systems that have to stay up.</p></div>
+    </div>
+    <p class="note">Full-time, at a tech company. Based in California; open to remote, hybrid or on-site.</p>
+  </div>
+</section>
+
+<section id="hobbies">
+  <div class="wrap">
+    <h2>off the clock</h2>
+    <div class="hobbies">
+      <div class="hobby"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg></div><h3>Homelab</h3><p>Self-hosted services and networking experiments on my own hardware.</p></div>
+      <div class="hobby"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><h3>Arduino &amp; ESP32</h3><p>Microcontrollers, sensors and small wireless gadgets.</p></div>
+      <div class="hobby"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4v4H7zM15 10h2M15 14h2M3 9H1M3 15H1"/></svg></div><h3>Raspberry Pi</h3><p>Small always-on servers and hardware projects on single-board computers.</p></div>
+      <div class="hobby"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Coding</h3><p>Side projects, open-source contributions and tools I wish already existed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="reach">
+  <div class="wrap">
+    <h2>contact</h2>
+    <div class="reach">
+      <div class="rc primary">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <div class="body">
+          <span class="label">Email · best for jobs</span>
+          <span class="val">overclocked1999@gmail.com</span>
+          <p>Roles, interviews and collaboration.</p>
+          <div class="acts"><a class="chip go" href="mailto:overclocked1999@gmail.com?subject=Hello%20from%20dualstack.work.gd">send email</a><button class="chip" data-copy="overclocked1999@gmail.com">copy</button></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <div class="body">
+          <span class="label">Email · secondary</span>
+          <span class="val">gbennet.main@gmail.com</span>
+          <p>Another address that reaches me.</p>
+          <div class="acts"><a class="chip go" href="mailto:gbennet.main@gmail.com">send email</a><button class="chip" data-copy="gbennet.main@gmail.com">copy</button></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+        <div class="body">
+          <span class="label">GitHub</span>
+          <span class="val">Overclocked1999</span>
+          <p>Source code, open-source work and what I'm building right now.</p>
+          <div class="acts"><a class="chip go" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">open profile</a></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9 11h.01M15 11h.01M9 15c1.7 1.3 4.3 1.3 6 0"/></svg></div>
+        <div class="body">
+          <span class="label">Discord</span>
+          <span class="val">the_farlandsman</span>
+          <p>Join the server to talk projects, or add me directly by username.</p>
+          <div class="acts"><a class="chip go" href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">join server</a><button class="chip" data-copy="the_farlandsman">copy username</button></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>
+        <div class="body">
+          <span class="label">guns.lol</span>
+          <span class="val">guns.lol/overclocked1999</span>
+          <p>All my links in one place.</p>
+          <div class="acts"><a class="chip go" href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">open page</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
+  .sf-brand span{color:#4ade80}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
+  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#7d8894;text-decoration:none}
+  .sf a:hover{color:#38bdf8;text-decoration:none}
+  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
+  </div>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  addEventListener('pointermove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  // copy buttons
+  const toast = document.getElementById('toast');
+  let t;
+  const say = msg => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('on'), 1600); };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); say('copied ' + b.dataset.copy); }
+    catch { say(b.dataset.copy); }
+  }));
+
+  // local time in California
+  const clock = document.getElementById('clock');
+  const tick = () => { clock.textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(new Date()); };
+  tick(); setInterval(tick, 30000);
+
+  // active nav
+  const links = [...document.querySelectorAll('nav a[data-sec]')];
+  const secs = ['about', 'reach'].map(id => document.getElementById(id));
+  const onScroll = () => {
+    let cur = '';
+    secs.forEach(s => { if (scrollY >= s.offsetTop - 140) cur = s.id; });
+    links.forEach(a => a.classList.toggle('on', a.dataset.sec === cur));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // reveal
+  const items = document.querySelectorAll('section h2, .story p, .facts, .tile, .hobby, .rc');
+  if (!reduce) {
+    items.forEach((n, k) => { n.classList.add('reveal'); n.style.transitionDelay = (k % 5) * 60 + 'ms'; });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+    items.forEach(n => io.observe(n));
+  }
+})();
+</script>
+</body>
+</html>
