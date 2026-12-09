@@ -11,7 +11,7 @@
 <meta property="og:title" content="Articles — dualstack">
 <meta property="og:description" content="Articles on systems, security, networking and the projects at dualstack.work.gd, by Overclocked1999 and contributors.">
 <meta property="og:url" content="https://dualstack.work.gd/articles/">
-<meta property="og:image" content="https://dualstack.work.gd/assets/articles/dsmcp-hardening-inspector.png">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/first-pr-approve.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--bg:#0b0e12;--panel:#11161d;--line:#1f2731;--text:#d7dde4;--muted:#7d8894;--accent:#4ade80;--accent2:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
@@ -38,7 +38,7 @@
   article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#1a212b;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
   blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c3cad2;background:rgba(74,222,128,.05);border-radius:0 8px 8px 0}
   hr{border:0;border-top:1px solid var(--line);margin:34px 0}
-  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
   figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
   figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
   .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#070a0d;overflow:hidden}
@@ -65,15 +65,27 @@
 <body>
 <div id="progress"></div>
 <div id="lightbox" hidden><img alt=""></div>
-<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/#about">about</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
 <main class="wrap wide">
 <header class="hero">
   <span class="eyebrow">// articles</span>
   <h1>Notes from the stack</h1>
   <p class="lede">Systems, security and networking: how the projects here were built, what broke, and what was learned. Written by Overclocked1999 and contributors.</p>
-  <div class="filters"><button class="on" data-tag="">all</button><button data-tag="ai">ai</button><button data-tag="mcp">mcp</button><button data-tag="networking">networking</button><button data-tag="nextjs">nextjs</button><button data-tag="performance">performance</button><button data-tag="security">security</button></div>
+  <div class="filters"><button class="on" data-tag="">all</button><button data-tag="ai">ai</button><button data-tag="ci">ci</button><button data-tag="dns">dns</button><button data-tag="github">github</button><button data-tag="github-pages">github-pages</button><button data-tag="ipv6">ipv6</button><button data-tag="mcp">mcp</button><button data-tag="networking">networking</button><button data-tag="nextjs">nextjs</button><button data-tag="npm">npm</button><button data-tag="open-source">open-source</button><button data-tag="performance">performance</button><button data-tag="security">security</button></div>
 </header>
 <div class="list">
+<a class="card" href="/articles/reviewing-your-first-outside-pull-requests/" data-tags="open-source,security,github">
+  <div class="thumb" style="background-image:url('/assets/articles/first-pr-approve.png')" role="img" aria-label="A first-time contributor's pull request waiting for workflow approval on GitHub"></div>
+  <div class="body"><span class="eyebrow">9 December 2026 · 2 min · Overclocked1999</span><h2>Reviewing your first outside pull requests</h2><p>Two days after dualstack-mcp went public, a stranger sent two pull requests. What I checked before clicking anything, why GitHub held the CI run, and how both ended up in a release.</p></div>
+</a>
+<a class="card" href="/articles/publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing/" data-tags="npm,security,ci,open-source">
+  <div class="thumb" style="background-image:url('/assets/articles/npm-trusted-publishing.png')" role="img" aria-label="Diagram of npm trusted publishing from a GitHub Actions release workflow"></div>
+  <div class="body"><span class="eyebrow">9 December 2026 · 3 min · Overclocked1999</span><h2>Publishing to npm in 2026: 2FA, staged packages and trusted publishing</h2><p>My first npm publish hit three walls in an hour - a rejected token, a 2FA prompt my security key couldn't answer, and a package that showed up as 0.0.0-stage. How each one works, and the setup I ended with.</p></div>
+</a>
+<a class="card" href="/articles/a-free-domain-github-pages-and-the-https-certificate-that-never-came/" data-tags="dns,ipv6,security,github-pages">
+  <div class="thumb" style="background-image:url('/assets/articles/domain-audit-before.png')" role="img" aria-label="A site audit of dualstack.work.gd grading it E (36/100)"></div>
+  <div class="body"><span class="eyebrow">9 December 2026 · 3 min · Overclocked1999</span><h2>A free domain, GitHub Pages, and the HTTPS certificate that never came</h2><p>Setting up dualstack.work.gd on a free domain and GitHub Pages looked done. An audit of my own site said otherwise. Every DNS record you need, and what each audit finding meant.</p></div>
+</a>
 <a class="card" href="/articles/hardening-an-mcp-server-against-prompt-injected-probes/" data-tags="mcp,security,networking">
   <div class="thumb" style="background-image:url('/assets/articles/dsmcp-hardening-inspector.png')" role="img" aria-label="dualstack-mcp running in the MCP Inspector"></div>
   <div class="body"><span class="eyebrow">8 December 2026 · 2 min · Overclocked1999</span><h2>Hardening an MCP server against prompt-injected network probes</h2><p>An AI model that can run network checks can be talked into scanning your own LAN. How dualstack-mcp blocks that, and the keep-alive bug its tests found.</p></div>

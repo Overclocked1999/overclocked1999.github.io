@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publishing to npm in 2026: 2FA, staged packages and trusted publishing — dualstack</title>
+<meta name="description" content="My first npm publish hit three walls in an hour - a rejected token, a 2FA prompt my security key couldn't answer, and a package that showed up as 0.0.0-stage. How each one works, and the setup I ended with.">
+<link rel="canonical" href="https://dualstack.work.gd/articles/publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing/">
+<link rel="alternate" type="application/rss+xml" title="dualstack articles" href="https://dualstack.work.gd/articles/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Publishing to npm in 2026: 2FA, staged packages and trusted publishing — dualstack">
+<meta property="og:description" content="My first npm publish hit three walls in an hour - a rejected token, a 2FA prompt my security key couldn't answer, and a package that showed up as 0.0.0-stage. How each one works, and the setup I ended with.">
+<meta property="og:url" content="https://dualstack.work.gd/articles/publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing/">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/npm-trusted-publishing.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--bg:#0b0e12;--panel:#11161d;--line:#1f2731;--text:#d7dde4;--muted:#7d8894;--accent:#4ade80;--accent2:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+  a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}.wide{max-width:1000px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,14,18,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:1000px}
+  .logo{font-family:var(--mono);font-weight:700;color:var(--text)}.logo span{color:var(--accent)}
+  nav ul{list-style:none;display:flex;gap:20px;font-family:var(--mono);font-size:.88rem}nav ul a{color:var(--muted)}nav ul a.on,nav ul a:hover{color:var(--text);text-decoration:none}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+  header.hero{padding:64px 0 28px}.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px}
+  .lede{color:var(--muted);font-size:1.12rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-family:var(--mono);font-size:.74rem;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--accent2);background:var(--panel)}
+  .cover{margin:26px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cover img{display:block;width:100%}
+  article.post{padding:10px 0 50px;font-size:1.04rem}
+  article.post p,article.post ul,article.post ol,article.post blockquote{margin:0 0 18px}
+  article.post ul,article.post ol{padding-left:24px}article.post li{margin-bottom:6px}
+  article.post h2{font-size:1.45rem;margin:42px 0 14px;letter-spacing:-.01em}article.post h3{font-size:1.15rem;margin:30px 0 10px}
+  .anchor{color:var(--line);margin-right:8px;font-family:var(--mono);text-decoration:none}h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
+  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#1a212b;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c3cad2;background:rgba(74,222,128,.05);border-radius:0 8px 8px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
+  figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
+  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#070a0d;overflow:hidden}
+  .code .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .copy{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer}.copy:hover{color:var(--accent);border-color:var(--accent)}
+  pre{padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.6}
+  .hljs-keyword,.hljs-built_in,.hljs-type{color:#c4a7ff}.hljs-string,.hljs-regexp{color:#a5e3a0}.hljs-number,.hljs-literal{color:#f7b77a}.hljs-comment{color:#5f6b75;font-style:italic}.hljs-title,.hljs-title.function_{color:#7dc8ff}.hljs-attr,.hljs-property,.hljs-variable,.hljs-params{color:#e6c07b}.hljs-meta{color:#f28fad}
+  .post-foot{border-top:1px solid var(--line);padding:26px 0 10px;display:grid;gap:18px}
+  .author{display:flex;gap:14px;align-items:center}.av{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-weight:700}
+  .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pn a{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:.92rem}.pn small{display:block;color:var(--muted);font-family:var(--mono);font-size:.72rem}.pn .next{text-align:right}
+  .cta-box{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;background:var(--panel)}.cta-box strong{display:block;margin-bottom:4px}
+  .list{display:grid;gap:16px;padding:10px 0 60px}
+  .card{display:grid;grid-template-columns:220px 1fr;gap:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent);text-decoration:none}
+  .card .thumb{background:#000 center/cover no-repeat;min-height:150px}.card .body{padding:18px 20px 18px 0}
+  .card h2{font-size:1.2rem;color:var(--text);margin:6px 0 6px;line-height:1.3}.card p{color:var(--muted);font-size:.95rem}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.filters button{font-family:var(--mono);font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.filters button.on{border-color:var(--accent);color:var(--accent)}
+  #lightbox{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.94);display:flex;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}#lightbox[hidden]{display:none}#lightbox img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-family:var(--mono);font-size:.84rem}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1000px}
+  @media(max-width:640px){.card{grid-template-columns:1fr}.card .body{padding:0 18px 18px}.card .thumb{min-height:170px}.pn{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="lightbox" hidden><img alt=""></div>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/#about">about</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
+<main class="wrap">
+<header class="hero">
+  <span class="eyebrow">Article</span>
+  <h1>Publishing to npm in 2026: 2FA, staged packages and trusted publishing</h1>
+  <p class="lede">My first npm publish hit three walls in an hour - a rejected token, a 2FA prompt my security key couldn't answer, and a package that showed up as 0.0.0-stage. How each one works, and the setup I ended with.</p>
+  <div class="meta"><span>by <a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></span><span>9 December 2026</span><span>3 min read</span></div>
+  <div class="tags" style="margin-top:12px"><span class="tag">npm</span><span class="tag">security</span><span class="tag">ci</span><span class="tag">open-source</span></div>
+  <div class="cover"><img src="/assets/articles/npm-trusted-publishing.png" alt="Diagram of npm trusted publishing from a GitHub Actions release workflow"></div>
+</header>
+<article class="post">
+<p>Publishing <a href="/dualstack-mcp/">dualstack-mcp</a> to npm should have been one command. npm&#39;s publishing rules have tightened a lot, and most tutorials still describe the old way. Here&#39;s what actually happened, in order.</p>
+<h2 id="wall-1-the-ci-token-was-rejected"><a class="anchor" href="#wall-1-the-ci-token-was-rejected" aria-hidden="true">#</a>Wall 1: the CI token was rejected</h2><p>My release workflow published with an <code>NPM_TOKEN</code> secret, a granular access token. The run failed:</p>
+<p></p><figure><button class="zoom" type="button" aria-label="Enlarge image"><img src="/assets/articles/npm-e403.png" alt="npm rejecting the publish with E403" loading="lazy"></button><figcaption>The token worked for login, but not for publishing</figcaption></figure><p></p>
+<p>npm now requires two-factor authentication for publishing. A token can only publish without 2FA if it was created with <strong>bypass two-factor authentication</strong> enabled, and the token page says plainly that such tokens are being restricted: it showed this one would be revoked in January 2027. Tokens with write access also expire after 7 days by default (90 at most).</p>
+<p>Rather than build a release process on a token type that is being phased out, I published the first version by hand.</p>
+<h2 id="wall-2-enter-otp-with-no-code-to-enter"><a class="anchor" href="#wall-2-enter-otp-with-no-code-to-enter" aria-hidden="true">#</a>Wall 2: <code>Enter OTP:</code> with no code to enter</h2><p>From my own machine, <code>npm publish</code> asked for a one-time password. I had set up 2FA with a <strong>security key / passkey</strong>, which never produces a six-digit code, so there was nothing to type. The fix is to let npm confirm in the browser instead:</p>
+<div class="code"><div class="bar"><span>bash</span><button class="copy" type="button">copy</button></div><pre><code class="hljs">npm publish --access public --auth-type=web</code></pre></div><p>npm prints a link, you approve with the key, and the publish continues:</p>
+<p></p><figure><button class="zoom" type="button" aria-label="Enlarge image"><img src="/assets/articles/npm-web-auth.png" alt="npm publish completing after browser authentication" loading="lazy"></button><figcaption>Web authentication works with passkeys and security keys</figcaption></figure><p></p>
+<p>Two smaller lessons from the same hour:</p>
+<ul>
+<li>npm only allowed publishing once 2FA was actually enabled on the account. Before that, even an interactive publish failed with the same E403.</li>
+<li><code>npm login</code> waits for you to press Enter before opening the browser. Anything you type at that prompt, like the next command, is used up by the prompt and never runs.</li>
+</ul>
+<h2 id="wall-3-the-package-was-0-0-0-stage"><a class="anchor" href="#wall-3-the-package-was-0-0-0-stage" aria-hidden="true">#</a>Wall 3: the package was <code>0.0.0-stage</code></h2><p>Right after publishing, <code>npm view dualstack-mcp</code> showed one version: <code>0.0.0-stage</code>, described as a temporary placeholder for staged publishing. For a minute it looked like the publish had gone wrong. It hadn&#39;t: npm was still processing the upload, and a couple of minutes later <code>0.4.0</code> appeared as <code>latest</code>. If you see the placeholder, wait before you republish.</p>
+<h2 id="the-setup-i-ended-with-trusted-publishing"><a class="anchor" href="#the-setup-i-ended-with-trusted-publishing" aria-hidden="true">#</a>The setup I ended with: trusted publishing</h2><p>With the package existing on npm, releases can move to <strong>trusted publishing</strong>. Instead of a stored token, npm trusts one specific repository and workflow, and GitHub Actions proves its identity with a short-lived OIDC token on every run:</p>
+<p></p><figure><button class="zoom" type="button" aria-label="Enlarge image"><img src="/assets/articles/npm-trusted-publishing.png" alt="How trusted publishing works" loading="lazy"></button><figcaption>Tag push, GitHub Actions, OIDC, npm: no secret stored anywhere</figcaption></figure><p></p>
+<p>What it takes:</p>
+<ol>
+<li>On npmjs.com, open the package&#39;s <strong>Settings → Trusted Publisher → GitHub Actions</strong> and enter the owner, repository and workflow file (<code>release.yml</code>).</li>
+<li>Give the workflow permission to request an OIDC token, and use an npm CLI recent enough to do the exchange (11.5.1 or later; Node 24 ships with one):</li>
+</ol>
+<div class="code"><div class="bar"><span>yaml</span><button class="copy" type="button">copy</button></div><pre><code class="hljs"><span class="hljs-attr">permissions:</span>
+  <span class="hljs-attr">contents:</span> <span class="hljs-string">write</span>
+  <span class="hljs-attr">id-token:</span> <span class="hljs-string">write</span>
+
+<span class="hljs-attr">steps:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v4</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-node@v4</span>
+    <span class="hljs-attr">with:</span>
+      <span class="hljs-attr">node-version:</span> <span class="hljs-number">24</span>
+      <span class="hljs-attr">registry-url:</span> <span class="hljs-string">https://registry.npmjs.org</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">npm</span> <span class="hljs-string">ci</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">npm</span> <span class="hljs-string">run</span> <span class="hljs-string">check</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">npm</span> <span class="hljs-string">publish</span> <span class="hljs-string">--access</span> <span class="hljs-string">public</span></code></pre></div><ol start="3">
+<li>Make sure <code>repository.url</code> in <code>package.json</code> points at the same GitHub repository.</li>
+<li>Delete the old <code>NPM_TOKEN</code> secret and revoke the token.</li>
+</ol>
+<p>Provenance attestations come for free: npm records which workflow run built the package.</p>
+<h2 id="the-order-i-39-d-do-it-in-next-time"><a class="anchor" href="#the-order-i-39-d-do-it-in-next-time" aria-hidden="true">#</a>The order I&#39;d do it in next time</h2><ol>
+<li>Enable 2FA on the npm account (a security key is fine; remember <code>--auth-type=web</code>).</li>
+<li>Publish the first version by hand.</li>
+<li>Configure trusted publishing on the package, then let a tag push do every release after that.</li>
+<li>Never store a publish token in CI.</li>
+</ol>
+
+</article>
+<div class="post-foot">
+  <div class="author"><div class="av">O</div><div><strong><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></strong><br><small style="color:var(--muted)">Systems, security and infrastructure engineer. Builds HOLY OMEGA, KoreAI and dualstack-mcp.</small></div></div>
+  <div class="pn"><a href="/articles/a-free-domain-github-pages-and-the-https-certificate-that-never-came/"><small>← older</small>A free domain, GitHub Pages, and the HTTPS certificate that never came</a><a class="next" href="/articles/reviewing-your-first-outside-pull-requests/"><small>newer →</small>Reviewing your first outside pull requests</a></div>
+  <div class="cta-box"><strong>Write for dualstack</strong>Have something on systems, security or infrastructure worth sharing? Articles are Markdown files submitted by pull request. <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">How to contribute →</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/edit/main/articles/_posts/2026-12-09-publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing.md" target="_blank" rel="noopener">Suggest an edit to this article</a></div>
+</div>
+</main>
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
+  .sf-brand span{color:#4ade80}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
+  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#7d8894;text-decoration:none}
+  .sf a:hover{color:#38bdf8;text-decoration:none}
+  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
+  </div>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
+<script>
+(()=>{const b=document.getElementById('progress');if(b)addEventListener('scroll',()=>{const h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+document.querySelectorAll('.code').forEach(c=>{const btn=c.querySelector('.copy');btn&&btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').innerText);btn.textContent='copied ✓'}catch{btn.textContent='failed'}setTimeout(()=>btn.textContent='copy',1500)})});
+const lb=document.getElementById('lightbox');if(lb){const im=lb.querySelector('img');document.querySelectorAll('figure .zoom img').forEach(i=>i.parentElement.addEventListener('click',()=>{im.src=i.src;im.alt=i.alt;lb.hidden=false}));lb.addEventListener('click',()=>lb.hidden=true);addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})}
+const f=document.querySelector('.filters');if(f){f.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const tag=t.dataset.tag;document.querySelectorAll('.card').forEach(c=>{c.hidden=!!tag&&!c.dataset.tags.split(',').includes(tag)})})}})();
+</script>
+</body>
+</html>

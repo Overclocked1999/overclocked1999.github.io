@@ -97,7 +97,7 @@ const STYLE = `
   article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#1a212b;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
   blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c3cad2;background:rgba(74,222,128,.05);border-radius:0 8px 8px 0}
   hr{border:0;border-top:1px solid var(--line);margin:34px 0}
-  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
   figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
   figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
   .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#070a0d;overflow:hidden}
@@ -148,7 +148,7 @@ ${image ? `<meta property="og:image" content="${esc(abs(image))}">\n<meta name="
 <body>
 <div id="progress"></div>
 <div id="lightbox" hidden><img alt=""></div>
-<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/#about">about</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
 ${body}
 <div class="sf">
 <style>

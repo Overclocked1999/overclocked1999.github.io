@@ -7,6 +7,30 @@
 <description>Systems, security and networking articles from dualstack.work.gd</description>
 <language>en</language>
 <item>
+  <title>Reviewing your first outside pull requests</title>
+  <link>https://dualstack.work.gd/articles/reviewing-your-first-outside-pull-requests/</link>
+  <guid>https://dualstack.work.gd/articles/reviewing-your-first-outside-pull-requests/</guid>
+  <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>Two days after dualstack-mcp went public, a stranger sent two pull requests. What I checked before clicking anything, why GitHub held the CI run, and how both ended up in a release.</description>
+</item>
+<item>
+  <title>Publishing to npm in 2026: 2FA, staged packages and trusted publishing</title>
+  <link>https://dualstack.work.gd/articles/publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing/</link>
+  <guid>https://dualstack.work.gd/articles/publishing-to-npm-in-2026-2fa-staged-packages-and-trusted-publishing/</guid>
+  <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>My first npm publish hit three walls in an hour - a rejected token, a 2FA prompt my security key couldn't answer, and a package that showed up as 0.0.0-stage. How each one works, and the setup I ended with.</description>
+</item>
+<item>
+  <title>A free domain, GitHub Pages, and the HTTPS certificate that never came</title>
+  <link>https://dualstack.work.gd/articles/a-free-domain-github-pages-and-the-https-certificate-that-never-came/</link>
+  <guid>https://dualstack.work.gd/articles/a-free-domain-github-pages-and-the-https-certificate-that-never-came/</guid>
+  <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>Setting up dualstack.work.gd on a free domain and GitHub Pages looked done. An audit of my own site said otherwise. Every DNS record you need, and what each audit finding meant.</description>
+</item>
+<item>
   <title>Hardening an MCP server against prompt-injected network probes</title>
   <link>https://dualstack.work.gd/articles/hardening-an-mcp-server-against-prompt-injected-probes/</link>
   <guid>https://dualstack.work.gd/articles/hardening-an-mcp-server-against-prompt-injected-probes/</guid>
