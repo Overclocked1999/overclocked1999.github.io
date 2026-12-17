@@ -3,532 +3,399 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>dualstack — Overclocked1999</title>
-<meta name="description" content="Developer at NeuroByte Technologies. Systems, security and web projects.">
+<title>Overclocked1999 · systems &amp; security engineer · dualstack</title>
+<meta name="description" content="Overclocked1999: systems and security engineer at NeuroByte Technologies. HOLY OMEGA, dualstack-mcp, dualstack-probe and KoreAI.">
+<meta name="theme-color" content="#141413">
+<meta property="og:title" content="Overclocked1999 · dualstack">
+<meta property="og:description" content="Systems and security engineer. Native C++ security tools, MCP servers, ESP32 firmware and AI workspaces.">
+<meta property="og:image" content="https://dualstack.work.gd/assets/omega-dashboard.png">
+<link rel="alternate" type="application/rss+xml" title="dualstack articles" href="/articles/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b0e12;
-    --panel: #11161d;
-    --line: #1f2731;
-    --text: #d7dde4;
-    --muted: #7d8894;
-    --accent: #4ade80;
-    --accent2: #38bdf8;
-    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --bg: #141413; --panel: #1a1917; --bar: #201f1c; --prompt: #222120;
+    --line: #2e2d2a; --line2: #3a3935;
+    --text: #ecebe6; --soft: #c9c7bf; --muted: #9c9a92;
+    --accent: #e0875f; --green: #7fd88f; --blue: #8fb3ff;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.6;
-  }
-  a { color: var(--accent2); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  a { color: var(--text); }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 40px 32px; }
+  .muted { color: var(--muted); }
+  .acc { color: var(--accent); }
+  .ok { color: var(--green); }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--accent); color: var(--bg); padding: 8px 12px; z-index: 10; }
 
-  nav {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(11,14,18,.85); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
-  .logo { font-family: var(--mono); font-weight: 700; color: var(--text); }
-  .logo span { color: var(--accent); }
-  nav ul { list-style: none; display: flex; gap: 22px; font-size: .92rem; }
-  nav ul a { color: var(--muted); }
-  nav ul a:hover { color: var(--text); text-decoration: none; }
+  /* terminal window */
+  .term { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: 0 40px 90px -50px rgba(0,0,0,.9); }
+  .titlebar { position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bar); font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
+  .dot.on { background: var(--accent); }
+  .titlebar .title { margin: 0 auto; }
+  .titlebar nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .titlebar nav a { color: var(--muted); text-decoration: none; }
+  .titlebar nav a:hover { color: var(--accent); }
+  .sweep { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat; background-size: 40% 100%; animation: sweep 3.2s ease-in-out infinite; }
 
-  header { padding: 96px 0 72px; }
-  .prompt { font-family: var(--mono); color: var(--accent); font-size: .95rem; margin-bottom: 14px; }
-  .prompt::after { content: "_"; animation: blink 1s steps(1) infinite; }
+  .hero { padding: 36px 40px 40px; display: flex; flex-wrap: wrap; column-gap: 48px; row-gap: 36px; }
+  .hero-main { flex: 7 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+  .welcome { border: 1px solid var(--accent); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 2px; }
+  .welcome small { color: var(--muted); font-size: 13px; }
+  .ps1 { margin: 0; color: var(--muted); }
+  h1 { margin: 8px 0 0; font-size: clamp(34px, 5.2vw, 56px); line-height: 1.08; font-weight: 800; letter-spacing: -.04em; white-space: nowrap; }
+  .type { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 15ch; animation: type 1.4s steps(15) .4s both; }
+  .role { margin: 10px 0 0; font-size: clamp(16px, 2.2vw, 20px); font-weight: 500; white-space: nowrap; overflow: hidden; min-height: 1.65em; }
+  .caret { color: var(--accent); animation: blink 1s steps(1) infinite; }
+  .lead { margin: 18px 0 0; font-size: 16px; color: var(--soft); max-width: 640px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 9px; border: 1px solid var(--line2); text-decoration: none; transition: transform .15s, box-shadow .2s, border-color .2s; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(224,135,95,.6); color: inherit; }
+  .btn.primary:hover { color: var(--bg); }
+
+  .fetch { flex: 5 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px; font-size: 13px; line-height: 1.75; align-self: center; }
+  .fetch pre { margin: 0; color: var(--accent); font: 700 16px/1.15 var(--mono); }
+  .fetch dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 8px; margin: 0; }
+  .fetch dt { color: var(--accent); }
+  .fetch dd { margin: 0; }
+  .rule { color: var(--line2); }
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; animation: pulse 1.8s ease-out infinite; }
+  .live.v4 { background: #f0c674; animation: none; }
+  .swatches { display: flex; margin-top: 12px; }
+  .swatches span { width: 24px; height: 14px; }
+
+  /* session */
+  section { padding: 64px 8px 0; display: flex; flex-direction: column; gap: 20px; }
+  .ask { margin: 0; background: var(--prompt); border-radius: 8px; padding: 12px 16px; }
+  .ask::before { content: "> "; color: var(--muted); }
+  .tool { display: flex; flex-direction: column; gap: 2px; padding-left: 4px; }
+  .tool b { font-weight: 700; }
+  .tool .out { color: var(--muted); }
+  .indent { margin-left: 28px; }
+  .spin::before { content: "⠋"; color: var(--accent); animation: spin .9s linear infinite; }
+
+  .card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); transition: transform .25s, border-color .25s, box-shadow .25s; min-width: 0; }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 18px 40px -20px rgba(224,135,95,.45); }
+  .card .shot { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  .card img { width: 100%; height: auto; display: block; transition: transform .5s; }
+  .card:hover img { transform: scale(1.04); }
+  .feature { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; }
+  .feature .text { flex: 5 1 260px; display: flex; flex-direction: column; gap: 12px; }
+  .feature .shot { flex: 7 1 320px; align-self: center; }
+  .kicker { font-size: 12px; color: var(--muted); }
+  .feature .kicker { color: var(--accent); }
+  .card h2, .card h3 { margin: 0; letter-spacing: -.02em; }
+  .card h2 { font-size: 32px; }
+  .card h3 { font-size: 20px; }
+  .card p { margin: 0; color: var(--soft); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+  .diff { font-size: 13px; color: var(--muted); }
+  .diff span { color: var(--green); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .cards .card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .cards .card img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .cards .card p { font-size: 13px; flex: 1; }
+  .links { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; }
+  .links a { color: var(--accent); }
+
+  .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+  .tiles li { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 12px; color: var(--soft); text-align: center; transition: transform .2s, border-color .2s, background .2s; }
+  .tiles li:hover { transform: translateY(-4px) scale(1.04); border-color: var(--accent); background: #24221e; }
+  .tiles img { width: 38px; height: 38px; display: block; }
+
+  .cta { margin: 0; font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .btns.small .btn { padding: 12px 18px; font-size: 14px; }
+
+  .shell { margin-top: 72px; display: flex; flex-direction: column; gap: 8px; }
+  .shell form { border: 1px solid var(--line2); border-radius: 10px; padding: 14px 18px; display: flex; gap: 12px; align-items: center; }
+  .shell form:focus-within { border-color: var(--accent); }
+  .shell input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font: inherit; }
+  .shell output { display: block; white-space: pre-wrap; color: var(--soft); font-size: 13px; padding: 0 6px; min-height: 0; }
+  .status { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); padding: 0 6px; }
+  .status a { color: var(--muted); }
+
+  /* motion */
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes type { from { width: 0; } }
   @keyframes blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .prompt::after { animation: none; } }
-  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.02em; }
-  .role { color: var(--muted); font-size: 1.15rem; margin-top: 14px; max-width: 60ch; }
-  .role strong { color: var(--text); font-weight: 600; }
-  .cta { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
-  .btn {
-    font-family: var(--mono); font-size: .9rem;
-    padding: 10px 18px; border-radius: 6px; border: 1px solid var(--line);
-    color: var(--text); background: var(--panel);
-  }
-  .btn.primary { background: var(--accent); color: #062b14; border-color: var(--accent); font-weight: 700; }
-  .btn:hover { text-decoration: none; filter: brightness(1.1); }
-
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-family: var(--mono); font-size: 1rem; color: var(--accent); margin-bottom: 24px; font-weight: 600; }
-  h2::before { content: "// "; color: var(--muted); }
-
-  .skills { display: flex; flex-wrap: wrap; gap: 10px; }
-  .skill {
-    font-family: var(--mono); font-size: .88rem;
-    padding: 6px 12px; border: 1px solid var(--line); border-radius: 4px;
-    background: var(--panel);
-  }
-
-  .featured {
-    border: 1px solid var(--accent); border-radius: 10px;
-    background: linear-gradient(180deg, rgba(74,222,128,.06), transparent 60%), var(--panel);
-    padding: 28px; margin-bottom: 24px;
-  }
-  .tag { font-family: var(--mono); font-size: .75rem; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
-  .featured h3 { font-size: 1.6rem; margin: 6px 0 10px; }
-  .featured p { color: var(--muted); max-width: 70ch; }
-  .features { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; margin: 18px 0; }
-  .features li { font-size: .92rem; color: var(--text); }
-  .features li::before { content: "› "; color: var(--accent); font-family: var(--mono); }
-  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .stack span { font-family: var(--mono); font-size: .78rem; color: var(--accent2); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-  .card {
-    border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
-    padding: 22px; display: flex; flex-direction: column;
-  }
-  .card.placeholder { border-style: dashed; }
-  .card h3 { font-size: 1.1rem; margin-bottom: 6px; overflow-wrap: anywhere; }
-  a.card { color: var(--text); text-decoration: none; }
-  .contact-card .tag { margin-bottom: 6px; }
-  .card p { color: var(--muted); font-size: .93rem; flex: 1; }
-  .card .links { margin-top: 14px; font-family: var(--mono); font-size: .85rem; display: flex; gap: 14px; }
-
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; font-family: var(--mono); }
-  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-
-  @media (max-width: 560px) { nav ul { gap: 14px; font-size: .85rem; } header { padding: 64px 0 48px; } }
-
-  /* --- reactivity --- */
-  #glow {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(500px circle at var(--mx,50%) var(--my,30%), rgba(74,222,128,.08), transparent 60%);
-  }
-  nav, header, section, footer { position: relative; z-index: 1; }
-  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: linear-gradient(90deg,var(--accent),var(--accent2)); z-index: 20; }
-  nav ul a.active { color: var(--accent); }
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
-  .reveal.in { opacity: 1; transform: none; }
-  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-  .group {
-    position: relative; overflow: hidden;
-    border: 1px solid var(--line); border-radius: 12px; padding: 18px;
-    background: var(--panel);
-    transition: border-color .25s, transform .25s;
-  }
-  .group::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-    background: radial-gradient(260px circle at var(--gx,50%) var(--gy,0%), rgba(74,222,128,.12), transparent 70%);
-  }
-  .group:hover { border-color: #2b3644; transform: translateY(-3px); }
-  .group:hover::before { opacity: 1; }
-  .group-head {
-    display: flex; align-items: center; gap: 10px;
-    font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 14px;
-  }
-  .gi {
-    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
-    background: rgba(74,222,128,.1); color: var(--accent); font-size: .95rem; letter-spacing: 0;
-  }
-  .group .skills { gap: 8px; }
-  .skill {
-    display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 13px;
-    background: rgba(255,255,255,.02);
-    transition: transform .2s, border-color .2s, box-shadow .2s, background .2s; cursor: default;
-  }
-  .skill i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c); transition: box-shadow .25s; }
-  .skill:hover {
-    transform: translateY(-2px); border-color: var(--c);
-    background: color-mix(in srgb, var(--c) 10%, transparent);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--c) 25%, transparent);
-  }
-  .skill:hover i { box-shadow: 0 0 10px 2px var(--c); }
-  .card, .featured { transition: transform .15s ease, border-color .2s, box-shadow .2s; transform-style: preserve-3d; will-change: transform; }
-  .card:hover { border-color: var(--accent2); box-shadow: 0 12px 30px rgba(56,189,248,.12); }
-  .featured:hover { box-shadow: 0 16px 40px rgba(74,222,128,.15); }
-  .btn { transition: transform .15s, box-shadow .2s; }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(74,222,128,.2); }
-  h1 .cursor { color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(127,216,143,.55); } 70% { box-shadow: 0 0 0 7px rgba(127,216,143,0); } 100% { box-shadow: none; } }
+  @keyframes sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+  @keyframes spin { 0% { content: "⠋"; } 16% { content: "⠙"; } 33% { content: "⠹"; } 50% { content: "⠸"; } 66% { content: "⠼"; } 83% { content: "⠴"; } }
+  .rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; transition: none; }
-    .card, .featured, .skill, .btn { transition: none; }
+    html { scroll-behavior: auto; }
+    .rise, .type, .caret, .live, .sweep, .spin::before { animation: none; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .card, .tiles li, .btn, .card img { transition: none; }
   }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin-bottom: 20px; }
-  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: linear-gradient(135deg, rgba(74,222,128,.07), transparent 70%), var(--panel); }
-  .stat b { display: block; font-family: var(--mono); font-size: 2rem; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--muted); font-size: .85rem; }
-  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin: 18px 0 6px; }
-  .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; cursor: zoom-in; aspect-ratio: 16/10; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .4s, opacity .3s; opacity: .85; }
-  .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px; font-family: var(--mono); font-size: .72rem; color: var(--text); text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
-  .shot:hover { border-color: var(--accent); }
-  .shot:hover img { transform: scale(1.06); opacity: 1; }
-  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,7,10,.92); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 40px 70px; animation: fade .2s; }
-  #lightbox[hidden] { display: none; }
-  @keyframes fade { from { opacity: 0; } }
-  #lightbox figure { max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  #lightbox img { max-width: 100%; max-height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-  #lightbox figcaption { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
-  .lb-btn { position: absolute; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; }
-  .lb-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .lb-close { top: 16px; right: 16px; font-size: 1rem; }
-  .lb-prev { left: 14px; top: 50%; transform: translateY(-50%); }
-  .lb-next { right: 14px; top: 50%; transform: translateY(-50%); }
-  .ipcheck { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-family: var(--mono); font-size: .82rem; color: var(--muted); }
-  .ipcheck .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-  .ipcheck.v6 { border-color: rgba(74,222,128,.5); color: var(--text); }
-  .ipcheck.v6 .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-  .ipcheck.v4 .dot { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
-  .ipcheck b { color: var(--accent); font-weight: 600; }
-  .ipcheck.v4 b { color: #fbbf24; }
-  @media (max-width: 560px) { #lightbox { padding: 60px 12px; } .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; } }
-  .card .links { flex-wrap: wrap; gap: 6px 16px; }
-  .card .links a { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 14px; }
+    .hero { padding: 24px 20px 28px; }
+    .titlebar .title { display: none; }
+    .titlebar nav { gap: 12px; font-size: 12px; }
+    .indent { margin-left: 0; }
+    section { padding-top: 48px; }
+    .feature { padding: 18px; }
+    .tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .tiles li { padding: 12px 6px 10px; font-size: 11px; }
+    .tiles img { width: 32px; height: 32px; }
+  }
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div id="glow"></div>
-<div id="progress"></div>
-<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
-  <button class="lb-btn lb-close" aria-label="Close">✕</button>
-  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
-  <figure><img alt=""><figcaption></figcaption></figure>
-  <button class="lb-btn lb-next" aria-label="Next">›</button>
-</div>
+<a class="skip" href="#projects">Skip to projects</a>
+<div class="wrap">
 
-<nav>
-  <div class="wrap">
-    <a class="logo" href="#">dual<span>stack</span></a>
-    <ul>
-      <li><a href="#about">stack</a></li>
-      <li><a href="#projects">projects</a></li>
-      <li><a href="articles/">articles</a></li>
-      <li><a href="contact/#about">about</a></li>
-      <li><a href="contact/">contact</a></li>
-    </ul>
-  </div>
-</nav>
-
-<header>
-  <div class="wrap">
-    <p class="prompt">$ whoami</p>
-    <h1><span id="typed">Overclocked1999</span><span class="cursor">▌</span></h1>
-    <p class="role">Developer at <strong>NeuroByte Technologies</strong>, an independent organisation. Working on high-performance systems, infrastructure and AI engineering, from the Linux kernel to the cloud.</p>
-    <div class="cta">
-      <a class="btn primary" href="#projects">View projects</a>
-      <a class="btn" href="contact/">Hire me</a>
-      <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">GitHub</a>
+  <header class="term rise">
+    <div class="titlebar">
+      <span class="dot on"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">far@dualstack: ~ — zsh — 120×40</span>
+      <nav aria-label="Main">
+        <a href="#projects">projects</a>
+        <a href="#skills">skills</a>
+        <a href="articles/">articles</a>
+        <a href="contact/">about</a>
+        <a href="#contact">contact</a>
+      </nav>
+      <span class="sweep" aria-hidden="true"></span>
     </div>
-    <div id="ipcheck" class="ipcheck"><span class="dot"></span><span class="iptext">checking your connection…</span></div>
-  </div>
-</header>
 
-<section id="about">
-  <div class="wrap">
-    <h2>stack</h2>
-    <div class="stats">
-      <div class="stat"><b data-count="1068">1,068</b><span>contributions this year</span></div>
-      <div class="stat"><b data-count="25">25</b><span>repositories</span></div>
-      <div class="stat"><b data-count="7">7</b><span>languages</span></div>
-    </div>
-    <div class="stack-grid">
-      <div class="group">
-        <div class="group-head"><span class="gi">λ</span>Languages</div>
-        <div class="skills">
-          <span class="skill" style="--c:#ffd43b"><i></i>Python</span>
-          <span class="skill" style="--c:#a8b9cc"><i></i>C</span>
-          <span class="skill" style="--c:#659ad2"><i></i>C++</span>
-          <span class="skill" style="--c:#9b4f96"><i></i>C#</span>
-          <span class="skill" style="--c:#f74c00"><i></i>Rust</span>
-          <span class="skill" style="--c:#4eaa25"><i></i>Bash</span>
-          <span class="skill" style="--c:#cc342d"><i></i>Ruby</span>
+    <div class="hero">
+      <div class="hero-main">
+        <div class="welcome rise" style="animation-delay:.1s">
+          <span><b class="acc">›_</b> Welcome to <b>dualstack</b> <span class="muted">v3.0</span></span>
+          <small>type <b>help</b> in the prompt at the bottom · cwd: /home/far</small>
+        </div>
+        <div>
+          <p class="ps1 rise" style="animation-delay:.25s"><span class="acc">far@dualstack</span>:<span style="color:var(--blue)">~</span>$ whoami</p>
+          <h1><span class="type">Overclocked1999</span></h1>
+          <p class="role"><span class="muted">&gt;</span> <span class="acc" id="role">systems engineer</span><span class="caret" aria-hidden="true">▌</span></p>
+          <p class="lead rise" style="animation-delay:1.6s">Systems &amp; security engineer at NeuroByte Technologies. I build native C++ security tools, MCP servers, ESP32 firmware and AI workspaces, from the Linux kernel to the cloud.</p>
+        </div>
+        <div class="btns rise" style="animation-delay:1.8s">
+          <a class="btn primary" href="#projects">./projects</a>
+          <a class="btn" href="contact/">hire --me</a>
+          <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github</a>
         </div>
       </div>
-      <div class="group">
-        <div class="group-head"><span class="gi">⌬</span>Systems</div>
-        <div class="skills">
-          <span class="skill" style="--c:#fcc624"><i></i>Linux</span>
-          <span class="skill" style="--c:#c0c0c0"><i></i>Unix</span>
-          <span class="skill" style="--c:#0078d4"><i></i>Windows</span>
-          <span class="skill" style="--c:#4ade80"><i></i>SSH · DNS · TCP/IP</span>
-        </div>
-      </div>
-      <div class="group">
-        <div class="group-head"><span class="gi">☁</span>Cloud</div>
-        <div class="skills">
-          <span class="skill" style="--c:#ff9900"><i></i>AWS</span>
-          <span class="skill" style="--c:#0089d6"><i></i>Azure</span>
-          <span class="skill" style="--c:#4285f4"><i></i>GCP</span>
-        </div>
-      </div>
-      <div class="group">
-        <div class="group-head"><span class="gi">⚙</span>DevOps</div>
-        <div class="skills">
-          <span class="skill" style="--c:#2496ed"><i></i>Docker</span>
-          <span class="skill" style="--c:#326ce5"><i></i>Kubernetes</span>
-          <span class="skill" style="--c:#844fba"><i></i>Terraform</span>
-          <span class="skill" style="--c:#ee0000"><i></i>Ansible</span>
-          <span class="skill" style="--c:#2088ff"><i></i>GitHub Actions</span>
-          <span class="skill" style="--c:#fc6d26"><i></i>GitLab CI</span>
-        </div>
-      </div>
-      <div class="group">
-        <div class="group-head"><span class="gi">◉</span>Observability</div>
-        <div class="skills">
-          <span class="skill" style="--c:#e6522c"><i></i>Prometheus</span>
-          <span class="skill" style="--c:#f46800"><i></i>Grafana</span>
-        </div>
-      </div>
-      <div class="group">
-        <div class="group-head"><span class="gi">⎇</span>Dev tools</div>
-        <div class="skills">
-          <span class="skill" style="--c:#f05032"><i></i>Git</span>
-          <span class="skill" style="--c:#fc6d26"><i></i>GitLab</span>
-          <span class="skill" style="--c:#a8b9cc"><i></i>GCC · Clang</span>
-          <span class="skill" style="--c:#512bd4"><i></i>.NET</span>
-          <span class="skill" style="--c:#f74c00"><i></i>Cargo</span>
+
+      <div class="fetch rise" style="animation-delay:.6s">
+        <pre aria-hidden="true"> ____    ____
+|  _ \  / ___|
+| | | | \___ \
+| |_| |  ___) |
+|____/  |____/</pre>
+        <div>
+          <div><b class="acc">far</b>@<b class="acc">dualstack</b></div>
+          <div class="rule" aria-hidden="true">──────────────────</div>
+          <dl>
+            <dt>role</dt><dd>systems · security</dd>
+            <dt>org</dt><dd>NeuroByte Technologies</dd>
+            <dt>langs</dt><dd>c++ · rust · go · ts</dd>
+            <dt>shipped</dt><dd>4 projects</dd>
+            <dt>commits</dt><dd>1,068 in 2026</dd>
+            <dt>network</dt><dd id="net" class="muted">checking your connection…</dd>
+            <dt>status</dt><dd><span class="live" aria-hidden="true"></span>open to work</dd>
+          </dl>
+          <div class="swatches" aria-hidden="true">
+            <span style="background:#2e2d2a"></span><span style="background:#e0875f"></span><span style="background:#7fd88f"></span><span style="background:#f0c674"></span><span style="background:#8fb3ff"></span><span style="background:#c79bf2"></span><span style="background:#7cc7d9"></span><span style="background:#ecebe6"></span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<section id="projects">
-  <div class="wrap">
-    <h2>projects</h2>
+  <main>
+    <section id="projects" aria-labelledby="projects-q">
+      <p class="ask reveal" id="projects-q">what have you built?</p>
+      <div class="tool reveal">
+        <span><span class="acc">●</span> <b>Read</b>(~/projects)</span>
+        <span class="out">&nbsp;&nbsp;⎿&nbsp; Found 4 projects, all open source</span>
+      </div>
 
-    <article class="featured">
-      <span class="tag">Featured</span>
-      <h3><a href="OMEGA/" style="color:inherit">HOLY OMEGA</a></h3>
-      <p>A native C++23 defensive security console for Windows. Everything runs in the terminal: no browser, no Electron, no Python.</p>
-      <ul class="features">
-        <li>Vulnerability scanning with NVD CVE + CISA KEV sync</li>
-        <li>Secret scanning with redacted, HMAC-fingerprinted findings</li>
-        <li>Live network monitoring, beacon detection, PCAP/Zeek import</li>
-        <li>Endpoint agents over mTLS (TLS 1.3) with isolate/release</li>
-        <li>Defensive containment in monitor, assisted or automated mode</li>
-        <li>Offline AI assistant via llama.cpp, with optional CUDA</li>
-        <li>Tamper-evident audit log with a SHA-256 hash chain</li>
-        <li>Incident correlation, timelines and reports</li>
+      <article class="card feature indent reveal">
+        <div class="text">
+          <span class="kicker">01 · featured · C++23 · Windows</span>
+          <h2>HOLY OMEGA</h2>
+          <p>A defensive security console that runs entirely in the terminal: vulnerability and secret scanning, live network monitoring, mTLS endpoint agents, containment and an offline AI assistant.</p>
+          <div class="diff">
+            <div><span>+</span> CVE sync from NVD and CISA KEV</div>
+            <div><span>+</span> beacon detection, PCAP and Zeek import</div>
+            <div><span>+</span> SHA-256 hash-chained audit log</div>
+          </div>
+          <div class="links"><a href="OMEGA/">cat holy-omega.md →</a></div>
+        </div>
+        <div class="shot"><img src="assets/omega-dashboard.png" alt="HOLY OMEGA dashboard in a Windows terminal" width="1711" height="918" loading="lazy"></div>
+      </article>
+
+      <div class="cards indent">
+        <article class="card reveal">
+          <div class="shot"><img src="assets/koreai-v1.png" alt="KoreAI with code open in the artifact panel" width="1440" height="900" loading="lazy"></div>
+          <span class="kicker">02 · next.js · typescript</span>
+          <h3>KoreAI</h3>
+          <p>AI chat workspace with speed-aware model routing, artifacts, branching and web search.</p>
+          <div class="links"><a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">open demo →</a><a href="KoreAI/">project page</a><a href="https://github.com/Overclocked1999/KoreAI" target="_blank" rel="noopener">source</a></div>
+        </article>
+        <article class="card reveal">
+          <div class="shot"><img src="assets/dsmcp-action.png" alt="dualstack-mcp site audit running in GitHub Actions" width="1600" height="525" loading="lazy"></div>
+          <span class="kicker">03 · mcp server · gh action</span>
+          <h3>dualstack-mcp</h3>
+          <p>Network and web security checks your AI coding agent can run: IPv6, TLS, headers, email and DNS. On npm, the MCP Registry and the Marketplace.</p>
+          <div class="links"><a href="dualstack-mcp/">npx dualstack-mcp →</a><a href="https://github.com/marketplace/actions/dualstack-mcp-site-audit" target="_blank" rel="noopener">marketplace</a><a href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">source</a></div>
+        </article>
+        <article class="card reveal">
+          <div class="shot"><img src="assets/probe-dashboard.png" alt="dualstack-probe live dashboard" width="1400" height="1083" loading="lazy"></div>
+          <span class="kicker">04 · c++ · esp32</span>
+          <h3>dualstack-probe</h3>
+          <p>ESP32 firmware that checks IPv4 and IPv6 from inside your network, with a live dashboard and Prometheus metrics.</p>
+          <div class="links"><a href="dualstack-probe/">view dashboard →</a><a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">source</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-q">
+      <p class="ask reveal" id="skills-q">what do you work with?</p>
+      <div class="tool reveal">
+        <span><span class="acc">●</span> <b>Bash</b>(ls /usr/local/bin)</span>
+        <span class="out">&nbsp;&nbsp;⎿&nbsp; <span class="spin" aria-hidden="true"></span> 19 tools installed</span>
+      </div>
+      <ul class="tiles indent" aria-label="Languages and tools">
+        <li class="reveal"><img src="assets/icons/c.svg" alt="">C</li>
+        <li class="reveal"><img src="assets/icons/cplusplus.svg" alt="">C++</li>
+        <li class="reveal"><img src="assets/icons/csharp.svg" alt="">C#</li>
+        <li class="reveal"><img src="assets/icons/rust.svg" alt="">Rust</li>
+        <li class="reveal"><img src="assets/icons/go.svg" alt="">Go</li>
+        <li class="reveal"><img src="assets/icons/python.svg" alt="">Python</li>
+        <li class="reveal"><img src="assets/icons/typescript.svg" alt="">TypeScript</li>
+        <li class="reveal"><img src="assets/icons/bash.svg" alt="">Bash</li>
+        <li class="reveal"><img src="assets/icons/linux.svg" alt="">Linux</li>
+        <li class="reveal"><img src="assets/icons/docker.svg" alt="">Docker</li>
+        <li class="reveal"><img src="assets/icons/kubernetes.svg" alt="">Kubernetes</li>
+        <li class="reveal"><img src="assets/icons/terraform.svg" alt="">Terraform</li>
+        <li class="reveal"><img src="assets/icons/amazonwebservices.svg" alt="">AWS</li>
+        <li class="reveal"><img src="assets/icons/azure.svg" alt="">Azure</li>
+        <li class="reveal"><img src="assets/icons/googlecloud.svg" alt="">Google Cloud</li>
+        <li class="reveal"><img src="assets/icons/prometheus.svg" alt="">Prometheus</li>
+        <li class="reveal"><img src="assets/icons/grafana.svg" alt="">Grafana</li>
+        <li class="reveal"><img src="assets/icons/git.svg" alt="">Git</li>
+        <li class="reveal"><img src="assets/icons/githubactions.svg" alt="">GitHub Actions</li>
       </ul>
-            <div class="gallery">
-        <button class="shot" data-i="0"><img src="assets/omega-boot.png" alt="HOLY OMEGA boot animation rendered in the terminal" loading="lazy"><span>Boot animation</span></button>
-        <button class="shot" data-i="1"><img src="assets/omega-dashboard.png" alt="HOLY OMEGA dashboard with alerts, posture and live feed" loading="lazy"><span>Dashboard</span></button>
-        <button class="shot" data-i="2"><img src="assets/omega-counterattack.png" alt="COUNTER-ATTACK screen with containment proposal and automated allowlist" loading="lazy"><span>COUNTER-ATTACK</span></button>
-        <button class="shot" data-i="3"><img src="assets/omega-proposal.png" alt="Manual containment proposal with action types" loading="lazy"><span>Containment actions</span></button>
-      </div>
-      <div class="stack">
-        <span>C++23</span><span>FTXUI</span><span>CMake</span><span>vcpkg</span><span>SQLite</span><span>llama.cpp</span><span>FFmpeg</span>
-      </div>
-      <div class="card-links links" style="margin-top:18px;font-family:var(--mono);font-size:.85rem;display:flex;gap:14px">
-        <a href="OMEGA/">full project page →</a>
-      </div>
-    </article>
+    </section>
 
-    <div class="grid">
-      <article class="card">
-        <span class="tag">TypeScript · Next.js</span>
-        <h3><a href="KoreAI/" style="color:inherit">KoreAI</a></h3>
-        <p>Real-time streaming AI workspace with automatic Light/Medium/Heavy model routing on the NVIDIA Inference API, live reasoning, projects, file attachments and a rate-limited public demo mode.</p>
-        <div class="links"><a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">live demo →</a><a href="KoreAI/">project page →</a><a href="https://github.com/Overclocked1999/KoreAI" target="_blank" rel="noopener">source →</a></div>
-      </article>
-      <article class="card">
-        <span class="tag">TypeScript · MCP · GitHub Action</span>
-        <h3><a href="dualstack-mcp/" style="color:inherit">dualstack-mcp</a></h3>
-        <p>Network and web security diagnostics for AI assistants, terminals and CI: site audits, IPv4/IPv6 reachability, TLS, security headers, SPF/DMARC/DKIM, DNS and ports. Safe by default against prompt-injected network probing. On npm, the official MCP Registry and the GitHub Marketplace.</p>
-        <div class="links"><a href="dualstack-mcp/">project page →</a><a href="https://github.com/marketplace/actions/dualstack-mcp-site-audit" target="_blank" rel="noopener">marketplace →</a><a href="https://github.com/Overclocked1999/dualstack-mcp" target="_blank" rel="noopener">source →</a></div>
-      </article>
-      <article class="card">
-        <span class="tag">C++ · ESP32 · hardware</span>
-        <h3><a href="dualstack-probe/" style="color:inherit">dualstack-probe</a></h3>
-        <p>ESP32 firmware that checks IPv4 and IPv6 reachability from inside your own network every minute, with a live dashboard, JSON for scripts and Prometheus metrics for Grafana. Your AI assistant can read it through dualstack-mcp.</p>
-        <div class="links"><a href="dualstack-probe/">project page →</a><a href="https://github.com/Overclocked1999/dualstack-probe" target="_blank" rel="noopener">source →</a></div>
-      </article>
+    <section id="contact" aria-labelledby="contact-q">
+      <p class="ask reveal" id="contact-q">how do I reach you?</p>
+      <div class="indent reveal" style="display:flex;flex-direction:column;gap:16px">
+        <p class="cta">Open to systems, security and infra roles<span class="caret" aria-hidden="true">▌</span></p>
+        <div class="btns small">
+          <a class="btn primary" href="mailto:overclocked1999@gmail.com?subject=Hello%20from%20dualstack.work.gd">overclocked1999@gmail.com</a>
+          <a class="btn" href="https://github.com/Overclocked1999" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord</a>
+          <a class="btn" href="contact/">about me</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <form id="sh" autocomplete="off">
+      <label for="cmd" class="acc">&gt;</label>
+      <input id="cmd" name="cmd" spellcheck="false" placeholder="try: ls projects, cat about.md, contact, help" aria-describedby="sh-out">
+    </form>
+    <output id="sh-out" aria-live="polite"></output>
+    <div class="status">
+      <span>dualstack · main · <span id="net-short">ipv6 …</span></span>
+      <span><a href="articles/feed.xml">rss</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io" target="_blank" rel="noopener">source</a> · built in the terminal with an AI pair</span>
     </div>
-  </div>
-</section>
-
-<section id="contact">
-  <div class="wrap">
-    <h2>contact</h2>
-    <div class="grid">
-      <a class="card contact-card" href="contact/">
-        <span class="tag">Open to work</span>
-        <h3>About me &amp; how to reach me</h3>
-        <p>Who I am, what I'm looking for, and every way to get in touch: email, GitHub, Discord and more.</p>
-      </a>
-      <a class="card contact-card" href="mailto:overclocked1999@gmail.com?subject=Hello%20from%20dualstack.work.gd">
-        <span class="tag">Email</span>
-        <h3>overclocked1999@gmail.com</h3>
-        <p>For roles, collaboration or questions.</p>
-      </a>
-    </div>
-  </div>
-</section>
-
-<div class="sf">
-<style>
-  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
-  .sf *{box-sizing:border-box}
-  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
-  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
-  .sf-brand span{color:#4ade80}
-  .sf p{margin:8px 0 0;max-width:34ch}
-  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
-  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
-  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
-  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
-  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .sf a{color:#7d8894;text-decoration:none}
-  .sf a:hover{color:#38bdf8;text-decoration:none}
-  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
-  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
-  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
-</style>
-<div class="sf-in">
-  <div>
-    <div class="sf-brand">dual<span>stack</span></div>
-    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
-    <a class="sf-open" href="/contact/"><i></i>open to work</a>
-  </div>
-  <div>
-    <h4>Site</h4>
-    <ul>
-      <li><a href="/#projects">Projects</a></li>
-      <li><a href="/articles/">Articles</a></li>
-      <li><a href="/contact/#about">About me</a></li>
-      <li><a href="/contact/#reach">Contact</a></li>
-    </ul>
-  </div>
-  <div>
-    <h4>Reach me</h4>
-    <ul>
-      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
-      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
-      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
-      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
-    </ul>
-  </div>
-</div>
-<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+  </footer>
 </div>
 
 <script>
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // cursor glow
-  addEventListener('pointermove', e => {
-    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
-    document.documentElement.style.setProperty('--my', e.clientY + 'px');
-  });
-
-  // scroll progress + active nav
-  const bar = document.getElementById('progress');
-  const links = [...document.querySelectorAll('nav ul a')];
-  const onScroll = () => {
-    const h = document.documentElement;
-    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
-    let cur = '';
-    document.querySelectorAll('section').forEach(s => { if (scrollY >= s.offsetTop - 120) cur = s.id; });
-    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
-  };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  // typing effect
-  const el = document.getElementById('typed');
-  if (!reduce) {
-    const words = [el.textContent, 'systems engineer', 'infra & devops', 'dualstack'];
-    let w = 0, i = words[0].length, del = true;
-    setTimeout(function tick() {
-      const word = words[w];
+  // $ whoami: rotating roles
+  const roles = ['systems engineer', 'security engineer', 'devops engineer', 'linux & unix admin', 'cloud: aws · azure · gcp', 'c++ & rust developer', 'open to work'];
+  const roleEl = document.getElementById('role');
+  let timer = null;
+  const startRoles = () => {
+    clearTimeout(timer);
+    let w = 0, i = roles[0].length, del = true;
+    const tick = () => {
+      const word = roles[w];
       i += del ? -1 : 1;
-      el.textContent = word.slice(0, i);
-      let delay = del ? 40 : 80;
-      if (!del && i === word.length) { del = true; delay = 1800; }
-      else if (del && i === 0) { del = false; w = (w + 1) % words.length; delay = 300; }
-      setTimeout(tick, delay);
-    }, 2000);
-  }
-
-  // scroll reveal
-  document.querySelectorAll('.group').forEach(g => g.addEventListener('pointermove', e => {
-    const r = g.getBoundingClientRect();
-    g.style.setProperty('--gx', (e.clientX - r.left) + 'px');
-    g.style.setProperty('--gy', (e.clientY - r.top) + 'px');
-  }));
-
-  // screenshot lightbox
-  const shots = [...document.querySelectorAll('.shot')];
-  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('figcaption');
-  let cur = 0, lastFocus = null;
-  const show = i => {
-    cur = (i + shots.length) % shots.length;
-    const im = shots[cur].querySelector('img');
-    lbImg.src = im.src; lbImg.alt = im.alt;
-    lbCap.textContent = `${shots[cur].querySelector('span').textContent} — ${cur + 1}/${shots.length}`;
+      roleEl.textContent = word.slice(0, i);
+      let delay = del ? 30 : 65;
+      if (!del && i === word.length) { del = true; delay = 1700; }
+      else if (del && i === 0) { del = false; w = (w + 1) % roles.length; delay = 350; }
+      timer = setTimeout(tick, delay);
+    };
+    timer = setTimeout(tick, 2600);
   };
-  const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-close').focus(); };
-  const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
-  shots.forEach((b, i) => b.addEventListener('click', () => open(i)));
-  lb.querySelector('.lb-close').onclick = close;
-  lb.querySelector('.lb-prev').onclick = () => show(cur - 1);
-  lb.querySelector('.lb-next').onclick = () => show(cur + 1);
-  lb.addEventListener('click', e => { if (e.target === lb) close(); });
-  addEventListener('keydown', e => {
-    if (lb.hidden) return;
-    if (e.key === 'Escape') close();
-    if (e.key === 'ArrowLeft') show(cur - 1);
-    if (e.key === 'ArrowRight') show(cur + 1);
-  });
+  const stopRoles = () => { clearTimeout(timer); roleEl.textContent = roles[0]; };
+  reduce.matches ? stopRoles() : startRoles();
+  reduce.addEventListener('change', () => (reduce.matches ? stopRoles() : startRoles()));
+
+  // reveal on scroll, staggered
+  const items = [...document.querySelectorAll('.reveal')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const sibs = [...e.target.parentElement.children].filter(n => n.classList.contains('reveal'));
+    e.target.style.transitionDelay = (Math.max(0, sibs.indexOf(e.target)) % 10) * 45 + 'ms';
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+  }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+  items.forEach(n => io.observe(n));
 
   // IPv4 / IPv6 visitor check
   (async () => {
-    const box = document.getElementById('ipcheck'), txt = box.querySelector('.iptext');
-    const get = async url => {
-      const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
-      try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); return (await r.json()).ip; }
-      finally { clearTimeout(t); }
-    };
+    const net = document.getElementById('net'), short = document.getElementById('net-short');
     try {
-      const ip = await get('https://api64.ipify.org?format=json');
-      if (ip.includes(':')) { box.classList.add('v6'); txt.innerHTML = 'you reached this page over <b>IPv6</b>'; }
-      else { box.classList.add('v4'); txt.innerHTML = 'you are on <b>IPv4</b> — this site also serves IPv6'; }
-    } catch { box.hidden = true; }
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
+      const ip = (await (await fetch('https://api64.ipify.org?format=json', { signal: c.signal, cache: 'no-store' })).json()).ip;
+      clearTimeout(t);
+      if (ip.includes(':')) { net.textContent = 'you are on IPv6 ✓'; net.className = 'ok'; short.innerHTML = '<span class="ok">ipv6 ✓</span>'; }
+      else { net.textContent = 'you are on IPv4 · site serves IPv6 too'; net.className = ''; short.textContent = 'ipv4'; }
+    } catch { net.textContent = 'served over IPv4 and IPv6'; short.textContent = 'ipv4 + ipv6'; }
   })();
 
-  // count-up stats
-  const cio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; cio.unobserve(e.target);
-    const el = e.target, end = +el.dataset.count;
-    if (reduce) return;
-    const t0 = performance.now(), dur = 1400;
-    (function step(t) {
-      const p = Math.min((t - t0) / dur, 1), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-      el.textContent = v.toLocaleString('en-US');
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
-  }), { threshold: .5 });
-  document.querySelectorAll('[data-count]').forEach(n => cio.observe(n));
-
-  const items = document.querySelectorAll('section h2, .stat, .group, .featured, .card, .contact-card');
-  items.forEach((n, k) => { n.classList.add('reveal'); n.style.transitionDelay = (k % 6) * 50 + 'ms'; });
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { threshold: .15 });
-  items.forEach(n => io.observe(n));
-
-  // 3D tilt on cards
-  if (!reduce) document.querySelectorAll('.card, .featured').forEach(c => {
-    const max = c.classList.contains('featured') ? 3 : 8;
-    c.addEventListener('pointermove', e => {
-      const r = c.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      c.style.transform = `perspective(800px) rotateX(${-y*max}deg) rotateY(${x*max}deg) translateY(-4px)`;
-    });
-    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  // the prompt at the bottom
+  const out = document.getElementById('sh-out'), cmd = document.getElementById('cmd');
+  const go = (url) => { location.href = url; };
+  const cmds = {
+    help: () => 'commands: ls projects · cat about.md · skills · articles · contact · github · whoami · clear',
+    'ls projects': () => (go('#projects'), 'holy-omega/  koreai/  dualstack-mcp/  dualstack-probe/'),
+    ls: () => (go('#projects'), 'projects/  articles/  about.md  contact.sh'),
+    projects: () => cmds['ls projects'](),
+    'cat about.md': () => (go('contact/#about'), 'opening about.md…'),
+    about: () => cmds['cat about.md'](),
+    skills: () => (go('#skills'), 'jumping to /usr/local/bin'),
+    articles: () => (go('articles/'), 'opening articles/…'),
+    contact: () => (go('#contact'), 'overclocked1999@gmail.com · discord · github'),
+    'contact.sh': () => cmds.contact(),
+    './contact.sh': () => cmds.contact(),
+    github: () => (window.open('https://github.com/Overclocked1999', '_blank', 'noopener'), 'opening github.com/Overclocked1999'),
+    whoami: () => 'Overclocked1999: systems & security engineer, open to work',
+    'sudo hire': () => 'permission granted. mail overclocked1999@gmail.com',
+    clear: () => '',
+  };
+  document.getElementById('sh').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = cmd.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!q) return;
+    const run = cmds[q] || cmds[q.replace(/^cd /, '')];
+    out.textContent = run ? run() : `zsh: command not found: ${q.split(' ')[0]} · try "help"`;
+    cmd.value = '';
   });
 })();
 </script>
