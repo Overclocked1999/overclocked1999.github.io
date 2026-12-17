@@ -28,3 +28,6 @@ h2::before { content: "› " !important; color: var(--t-accent) !important; }
 /* motion */
 @keyframes t-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 @media (prefers-reduced-motion: reduce) { nav::after { animation: none; } }
+/* articles already mark headings with a # anchor link */
+article.post h2::before { content: none !important; }
+article.post .anchor { color: var(--t-accent); opacity: .6; }

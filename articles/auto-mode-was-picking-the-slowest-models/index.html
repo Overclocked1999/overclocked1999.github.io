@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My AI router was picking the slowest models. Measuring fixed it. — dualstack</title>
+<meta name="description" content="KoreAI's Auto mode felt like 2-3 tokens per second. The cause was a hard-coded preference list on top of free endpoints whose speed changes by the minute. How I measured it from production and made routing follow the numbers.">
+<link rel="canonical" href="https://dualstack.work.gd/articles/auto-mode-was-picking-the-slowest-models/">
+<link rel="alternate" type="application/rss+xml" title="dualstack articles" href="https://dualstack.work.gd/articles/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="My AI router was picking the slowest models. Measuring fixed it. — dualstack">
+<meta property="og:description" content="KoreAI's Auto mode felt like 2-3 tokens per second. The cause was a hard-coded preference list on top of free endpoints whose speed changes by the minute. How I measured it from production and made routing follow the numbers.">
+<meta property="og:url" content="https://dualstack.work.gd/articles/auto-mode-was-picking-the-slowest-models/">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/koreai-model-picker.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--bg:#141413;--panel:#1a1917;--line:#2e2d2a;--text:#ecebe6;--muted:#9c9a92;--accent:#e0875f;--accent2:#e0875f;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+  a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}.wide{max-width:1000px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(20,20,19,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:1000px}
+  .logo{font-family:var(--mono);font-weight:700;color:var(--text)}.logo span{color:var(--accent)}
+  nav ul{list-style:none;display:flex;gap:20px;font-family:var(--mono);font-size:.88rem}nav ul a{color:var(--muted)}nav ul a.on,nav ul a:hover{color:var(--text);text-decoration:none}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+  header.hero{padding:64px 0 28px}.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px}
+  .lede{color:var(--muted);font-size:1.12rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-family:var(--mono);font-size:.74rem;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--accent2);background:var(--panel)}
+  .cover{margin:26px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cover img{display:block;width:100%}
+  article.post{padding:10px 0 50px;font-size:1.04rem}
+  article.post p,article.post ul,article.post ol,article.post blockquote{margin:0 0 18px}
+  article.post ul,article.post ol{padding-left:24px}article.post li{margin-bottom:6px}
+  article.post h2{font-size:1.45rem;margin:42px 0 14px;letter-spacing:-.01em}article.post h3{font-size:1.15rem;margin:30px 0 10px}
+  .anchor{color:var(--line);margin-right:8px;font-family:var(--mono);text-decoration:none}h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
+  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#222120;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c9c7bf;background:rgba(224,135,95,.05);border-radius:0 8px 8px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
+  figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
+  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#1a1917;overflow:hidden}
+  .code .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .copy{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer}.copy:hover{color:var(--accent);border-color:var(--accent)}
+  pre{padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.6}
+  .hljs-keyword,.hljs-built_in,.hljs-type{color:#c4a7ff}.hljs-string,.hljs-regexp{color:#a5e3a0}.hljs-number,.hljs-literal{color:#f7b77a}.hljs-comment{color:#5f6b75;font-style:italic}.hljs-title,.hljs-title.function_{color:#7dc8ff}.hljs-attr,.hljs-property,.hljs-variable,.hljs-params{color:#e6c07b}.hljs-meta{color:#f28fad}
+  .post-foot{border-top:1px solid var(--line);padding:26px 0 10px;display:grid;gap:18px}
+  .author{display:flex;gap:14px;align-items:center}.av{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-weight:700}
+  .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pn a{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:.92rem}.pn small{display:block;color:var(--muted);font-family:var(--mono);font-size:.72rem}.pn .next{text-align:right}
+  .cta-box{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;background:var(--panel)}.cta-box strong{display:block;margin-bottom:4px}
+  .list{display:grid;gap:16px;padding:10px 0 60px}
+  .card{display:grid;grid-template-columns:220px 1fr;gap:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent);text-decoration:none}
+  .card .thumb{background:#000 center/cover no-repeat;min-height:150px}.card .body{padding:18px 20px 18px 0}
+  .card h2{font-size:1.2rem;color:var(--text);margin:6px 0 6px;line-height:1.3}.card p{color:var(--muted);font-size:.95rem}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.filters button{font-family:var(--mono);font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.filters button.on{border-color:var(--accent);color:var(--accent)}
+  #lightbox{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.94);display:flex;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}#lightbox[hidden]{display:none}#lightbox img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-family:var(--mono);font-size:.84rem}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1000px}
+  @media(max-width:640px){.card{grid-template-columns:1fr}.card .body{padding:0 18px 18px}.card .thumb{min-height:170px}.pn{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/terminal.css">
+</head>
+<body>
+<div id="progress"></div>
+<div id="lightbox" hidden><img alt=""></div>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/#about">about</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
+<main class="wrap">
+<header class="hero">
+  <span class="eyebrow">Article</span>
+  <h1>My AI router was picking the slowest models. Measuring fixed it.</h1>
+  <p class="lede">KoreAI's Auto mode felt like 2-3 tokens per second. The cause was a hard-coded preference list on top of free endpoints whose speed changes by the minute. How I measured it from production and made routing follow the numbers.</p>
+  <div class="meta"><span>by <a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></span><span>10 December 2026</span><span>3 min read</span></div>
+  <div class="tags" style="margin-top:12px"><span class="tag">ai</span><span class="tag">performance</span><span class="tag">nextjs</span></div>
+  <div class="cover"><img src="/assets/articles/koreai-model-picker.png" alt="KoreAI's model picker with tags and measured tokens per second"></div>
+</header>
+<article class="post">
+<p>The day KoreAI 1.0 shipped, the first bug report was short: <em>&quot;auto is very slow, like 2, 3 tokens per second.&quot;</em></p>
+<p>Auto is KoreAI&#39;s default. It reads each message, decides whether it is light, medium or heavy, and sends it to an NVIDIA model that fits. The individual models were fine when picked by hand. Auto made them slow.</p>
+<h2 id="don-39-t-guess-measure"><a class="anchor" href="#don-39-t-guess-measure" aria-hidden="true">#</a>Don&#39;t guess, measure</h2><p>My first theories were the usual ones: the stream being buffered somewhere on Vercel, the browser re-rendering too much Markdown, the server&#39;s SSE transform reading one chunk at a time. Each one is a fix you can write in ten minutes, and each one would have been a guess.</p>
+<p>I couldn&#39;t reach NVIDIA&#39;s API from my development machine&#39;s network, so I measured where the problem actually lived: on the deployed site. KoreAI already ran a background health check of every model. I changed it from a one-word, non-streamed request into a short <strong>streamed</strong> reply (&quot;count from 1 to 60&quot;) and recorded two numbers per model:</p>
+<ul>
+<li><strong>time to first token</strong>: how long until anything comes back;</li>
+<li><strong>tokens per second</strong> after that.</li>
+</ul>
+<p>Then I exposed them on <code>/api/models</code> and read the live numbers.</p>
+<h2 id="the-numbers"><a class="anchor" href="#the-numbers" aria-hidden="true">#</a>The numbers</h2><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Tokens/s</th>
+<th>Auto used it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mistral Large 4</td>
+<td>~3.8</td>
+<td>medium questions</td>
+</tr>
+<tr>
+<td>Nemotron 3.5 Lightning</td>
+<td>~6</td>
+<td>quick questions</td>
+</tr>
+<tr>
+<td>Nemotron 3 Ultra</td>
+<td>~7</td>
+<td>hard questions</td>
+</tr>
+<tr>
+<td>GLM-5.3 Flash, MiniMax M3.1 Flash</td>
+<td>no answer in 45 s</td>
+<td>backups</td>
+</tr>
+<tr>
+<td>Inkling 2 Mini</td>
+<td>~329</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>Nemotron 3.5 Super VL</td>
+<td>~108</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>Kimi K3.1 Pro</td>
+<td>~72, after 16.5 s of waiting</td>
+<td>hard questions</td>
+</tr>
+</tbody></table>
+<p>There it was. Auto&#39;s preferred models for every tier were among the slowest on the free endpoints at that moment, while models running at 60 to 330 tokens per second sat unused. The user&#39;s &quot;2, 3 tokens per second&quot; matched Mistral Large 4 almost exactly.</p>
+<p>The other finding was worse for any fixed list: <strong>the speeds move</strong>. Lightning measured about 23 tokens per second on one check and about 6 a few minutes later. A list that is right today is wrong this afternoon.</p>
+<h2 id="route-by-what-you-measured"><a class="anchor" href="#route-by-what-you-measured" aria-hidden="true">#</a>Route by what you measured</h2><p>The fix keeps the preference list as a starting order and lets measurements override it:</p>
+<ol>
+<li>Models that are down are skipped (that part existed already).</li>
+<li>Every model that is <strong>slow</strong> goes behind every model that is not. Slow means fewer than 15 tokens per second, more than 8 seconds to the first token, or a timeout in the last 15 minutes.</li>
+<li>For light questions, where speed is the whole point, the fast models are also sorted by measured tokens per second.</li>
+<li>For hard questions, quality order is kept among the fast ones. Kimi streams quickly but took 16.5 s to start, so it waits until that improves.</li>
+</ol>
+<p>Real replies feed the same numbers: when a reply of 40 tokens or more finishes, its speed is folded in with some smoothing, so one odd reply doesn&#39;t flip a verdict.</p>
+<p>The tests use the numbers measured in production, not invented ones. &quot;Never put a slow model first when a fast one exists&quot; is checked for every tier against that exact table.</p>
+<h2 id="one-more-serverless-detail"><a class="anchor" href="#one-more-serverless-detail" aria-hidden="true">#</a>One more serverless detail</h2><p>Vercel runs several instances of the same function, and each keeps its own memory. The health data lived in memory, so a new instance started with no measurements and fell back to the static list: exactly the slow behaviour. Now a chat request also starts the background probe, so every instance learns speeds within a minute of serving its first message.</p>
+<h2 id="what-i-39-d-tell-someone-building-a-router"><a class="anchor" href="#what-i-39-d-tell-someone-building-a-router" aria-hidden="true">#</a>What I&#39;d tell someone building a router</h2><ul>
+<li>A preference list for free or shared endpoints is a starting point, not a decision. Measure throughput as well as errors: &quot;slow&quot; and &quot;down&quot; are different problems.</li>
+<li>Read the numbers where the users are. My local setup couldn&#39;t even reach the API; production could.</li>
+<li>Keep the evidence. The test fixture is the production measurement, so the next refactor can&#39;t quietly reintroduce the bug.</li>
+</ul>
+<p>The model picker now shows each model&#39;s measured tokens per second, so you can see the same numbers Auto uses. Try it at <a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">kore-ai-lake.vercel.app</a>, or read the <a href="https://github.com/Overclocked1999/KoreAI/blob/main/lib/catalog.ts" target="_blank" rel="noopener">routing code</a>.</p>
+
+</article>
+<div class="post-foot">
+  <div class="author"><div class="av">O</div><div><strong><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></strong><br><small style="color:var(--muted)">Developer at NeuroByte Technologies; builds HOLY OMEGA, KoreAI and dualstack-mcp.</small></div></div>
+  <div class="pn"><a href="/articles/reviewing-your-first-outside-pull-requests/"><small>← older</small>Reviewing your first outside pull requests</a><a class="next" href="/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/"><small>newer →</small>Rebuilding KoreAI: live models, branching chats and share links without a server</a></div>
+  <div class="cta-box"><strong>Write for dualstack</strong>Have something on systems, security or infrastructure worth sharing? Articles are Markdown files submitted by pull request. <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">How to contribute →</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/edit/main/articles/_posts/2026-12-10-auto-mode-was-picking-the-slowest-models.md" target="_blank" rel="noopener">Suggest an edit to this article</a></div>
+</div>
+</main>
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #2e2d2a;background:linear-gradient(180deg,rgba(26,25,23,.6),#141413);color:#9c9a92;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#ecebe6;font-size:1.05rem}
+  .sf-brand span{color:#e0875f}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(224,135,95,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#e0875f;text-decoration:none}
+  .sf-open:hover{background:rgba(224,135,95,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#e0875f}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#ecebe6;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#9c9a92;text-decoration:none}
+  .sf a:hover{color:#e0875f;text-decoration:none}
+  .sf-k{color:#6b6961;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #262522;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
+  </div>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
+<script>
+(()=>{const b=document.getElementById('progress');if(b)addEventListener('scroll',()=>{const h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+document.querySelectorAll('.code').forEach(c=>{const btn=c.querySelector('.copy');btn&&btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').innerText);btn.textContent='copied ✓'}catch{btn.textContent='failed'}setTimeout(()=>btn.textContent='copy',1500)})});
+const lb=document.getElementById('lightbox');if(lb){const im=lb.querySelector('img');document.querySelectorAll('figure .zoom img').forEach(i=>i.parentElement.addEventListener('click',()=>{im.src=i.src;im.alt=i.alt;lb.hidden=false}));lb.addEventListener('click',()=>lb.hidden=true);addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})}
+const f=document.querySelector('.filters');if(f){f.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const tag=t.dataset.tag;document.querySelectorAll('.card').forEach(c=>{c.hidden=!!tag&&!c.dataset.tags.split(',').includes(tag)})})}})();
+</script>
+</body>
+</html>

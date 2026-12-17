@@ -7,6 +7,30 @@
 <description>Systems, security and networking articles from dualstack.work.gd</description>
 <language>en</language>
 <item>
+  <title>Redesigning my portfolio as a terminal session</title>
+  <link>https://dualstack.work.gd/articles/redesigning-my-portfolio-as-a-terminal-session/</link>
+  <guid>https://dualstack.work.gd/articles/redesigning-my-portfolio-as-a-terminal-session/</guid>
+  <pubDate>Thu, 17 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>The old site looked basic. Five design directions, one winner, and the details that make a terminal theme feel finished: a working prompt, real IPv6 data, motion that respects the visitor, and a backup before touching anything.</description>
+</item>
+<item>
+  <title>Rebuilding KoreAI: live models, branching chats and share links without a server</title>
+  <link>https://dualstack.work.gd/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/</link>
+  <guid>https://dualstack.work.gd/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/</guid>
+  <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>Half of KoreAI's models had been retired and the UI felt dated. Version 1.0 asks providers what exists, keeps every edit as a branch, stores everything in the browser and shares chats through the URL fragment.</description>
+</item>
+<item>
+  <title>My AI router was picking the slowest models. Measuring fixed it.</title>
+  <link>https://dualstack.work.gd/articles/auto-mode-was-picking-the-slowest-models/</link>
+  <guid>https://dualstack.work.gd/articles/auto-mode-was-picking-the-slowest-models/</guid>
+  <pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+  <author>Overclocked1999</author>
+  <description>KoreAI's Auto mode felt like 2-3 tokens per second. The cause was a hard-coded preference list on top of free endpoints whose speed changes by the minute. How I measured it from production and made routing follow the numbers.</description>
+</item>
+<item>
   <title>Reviewing your first outside pull requests</title>
   <link>https://dualstack.work.gd/articles/reviewing-your-first-outside-pull-requests/</link>
   <guid>https://dualstack.work.gd/articles/reviewing-your-first-outside-pull-requests/</guid>

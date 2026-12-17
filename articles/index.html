@@ -11,7 +11,7 @@
 <meta property="og:title" content="Articles — dualstack">
 <meta property="og:description" content="Articles on systems, security, networking and the projects at dualstack.work.gd, by Overclocked1999 and contributors.">
 <meta property="og:url" content="https://dualstack.work.gd/articles/">
-<meta property="og:image" content="https://dualstack.work.gd/assets/articles/first-pr-approve.png">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/site-terminal-home.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--bg:#141413;--panel:#1a1917;--line:#2e2d2a;--text:#ecebe6;--muted:#9c9a92;--accent:#e0875f;--accent2:#e0875f;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
@@ -75,6 +75,18 @@
   <div class="filters"><button class="on" data-tag="">all</button><button data-tag="ai">ai</button><button data-tag="ci">ci</button><button data-tag="dns">dns</button><button data-tag="github">github</button><button data-tag="github-pages">github-pages</button><button data-tag="ipv6">ipv6</button><button data-tag="mcp">mcp</button><button data-tag="networking">networking</button><button data-tag="nextjs">nextjs</button><button data-tag="npm">npm</button><button data-tag="open-source">open-source</button><button data-tag="performance">performance</button><button data-tag="security">security</button></div>
 </header>
 <div class="list">
+<a class="card" href="/articles/redesigning-my-portfolio-as-a-terminal-session/" data-tags="github-pages,open-source">
+  <div class="thumb" style="background-image:url('/assets/articles/site-terminal-home.png')" role="img" aria-label="The new dualstack.work.gd home page styled as a terminal session"></div>
+  <div class="body"><span class="eyebrow">17 December 2026 · 3 min · Overclocked1999</span><h2>Redesigning my portfolio as a terminal session</h2><p>The old site looked basic. Five design directions, one winner, and the details that make a terminal theme feel finished: a working prompt, real IPv6 data, motion that respects the visitor, and a backup before touching anything.</p></div>
+</a>
+<a class="card" href="/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/" data-tags="ai,nextjs,security">
+  <div class="thumb" style="background-image:url('/assets/articles/koreai-artifact-preview.png')" role="img" aria-label="KoreAI 1.0 previewing a generated HTML page in the artifact panel"></div>
+  <div class="body"><span class="eyebrow">10 December 2026 · 3 min · Overclocked1999</span><h2>Rebuilding KoreAI: live models, branching chats and share links without a server</h2><p>Half of KoreAI's models had been retired and the UI felt dated. Version 1.0 asks providers what exists, keeps every edit as a branch, stores everything in the browser and shares chats through the URL fragment.</p></div>
+</a>
+<a class="card" href="/articles/auto-mode-was-picking-the-slowest-models/" data-tags="ai,performance,nextjs">
+  <div class="thumb" style="background-image:url('/assets/articles/koreai-model-picker.png')" role="img" aria-label="KoreAI's model picker with tags and measured tokens per second"></div>
+  <div class="body"><span class="eyebrow">10 December 2026 · 3 min · Overclocked1999</span><h2>My AI router was picking the slowest models. Measuring fixed it.</h2><p>KoreAI's Auto mode felt like 2-3 tokens per second. The cause was a hard-coded preference list on top of free endpoints whose speed changes by the minute. How I measured it from production and made routing follow the numbers.</p></div>
+</a>
 <a class="card" href="/articles/reviewing-your-first-outside-pull-requests/" data-tags="open-source,security,github">
   <div class="thumb" style="background-image:url('/assets/articles/first-pr-approve.png')" role="img" aria-label="A first-time contributor's pull request waiting for workflow approval on GitHub"></div>
   <div class="body"><span class="eyebrow">9 December 2026 · 2 min · Overclocked1999</span><h2>Reviewing your first outside pull requests</h2><p>Two days after dualstack-mcp went public, a stranger sent two pull requests. What I checked before clicking anything, why GitHub held the CI run, and how both ended up in a release.</p></div>

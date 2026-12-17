@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebuilding KoreAI: live models, branching chats and share links without a server — dualstack</title>
+<meta name="description" content="Half of KoreAI's models had been retired and the UI felt dated. Version 1.0 asks providers what exists, keeps every edit as a branch, stores everything in the browser and shares chats through the URL fragment.">
+<link rel="canonical" href="https://dualstack.work.gd/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/">
+<link rel="alternate" type="application/rss+xml" title="dualstack articles" href="https://dualstack.work.gd/articles/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rebuilding KoreAI: live models, branching chats and share links without a server — dualstack">
+<meta property="og:description" content="Half of KoreAI's models had been retired and the UI felt dated. Version 1.0 asks providers what exists, keeps every edit as a branch, stores everything in the browser and shares chats through the URL fragment.">
+<meta property="og:url" content="https://dualstack.work.gd/articles/rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server/">
+<meta property="og:image" content="https://dualstack.work.gd/assets/articles/koreai-artifact-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--bg:#141413;--panel:#1a1917;--line:#2e2d2a;--text:#ecebe6;--muted:#9c9a92;--accent:#e0875f;--accent2:#e0875f;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+  a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}.wide{max-width:1000px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(20,20,19,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:1000px}
+  .logo{font-family:var(--mono);font-weight:700;color:var(--text)}.logo span{color:var(--accent)}
+  nav ul{list-style:none;display:flex;gap:20px;font-family:var(--mono);font-size:.88rem}nav ul a{color:var(--muted)}nav ul a.on,nav ul a:hover{color:var(--text);text-decoration:none}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+  header.hero{padding:64px 0 28px}.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px}
+  .lede{color:var(--muted);font-size:1.12rem}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-family:var(--mono);font-size:.74rem;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--accent2);background:var(--panel)}
+  .cover{margin:26px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cover img{display:block;width:100%}
+  article.post{padding:10px 0 50px;font-size:1.04rem}
+  article.post p,article.post ul,article.post ol,article.post blockquote{margin:0 0 18px}
+  article.post ul,article.post ol{padding-left:24px}article.post li{margin-bottom:6px}
+  article.post h2{font-size:1.45rem;margin:42px 0 14px;letter-spacing:-.01em}article.post h3{font-size:1.15rem;margin:30px 0 10px}
+  .anchor{color:var(--line);margin-right:8px;font-family:var(--mono);text-decoration:none}h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
+  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#222120;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c9c7bf;background:rgba(224,135,95,.05);border-radius:0 8px 8px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
+  figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
+  figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
+  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#1a1917;overflow:hidden}
+  .code .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .copy{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer}.copy:hover{color:var(--accent);border-color:var(--accent)}
+  pre{padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.6}
+  .hljs-keyword,.hljs-built_in,.hljs-type{color:#c4a7ff}.hljs-string,.hljs-regexp{color:#a5e3a0}.hljs-number,.hljs-literal{color:#f7b77a}.hljs-comment{color:#5f6b75;font-style:italic}.hljs-title,.hljs-title.function_{color:#7dc8ff}.hljs-attr,.hljs-property,.hljs-variable,.hljs-params{color:#e6c07b}.hljs-meta{color:#f28fad}
+  .post-foot{border-top:1px solid var(--line);padding:26px 0 10px;display:grid;gap:18px}
+  .author{display:flex;gap:14px;align-items:center}.av{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);color:var(--accent);font-weight:700}
+  .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pn a{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:.92rem}.pn small{display:block;color:var(--muted);font-family:var(--mono);font-size:.72rem}.pn .next{text-align:right}
+  .cta-box{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;background:var(--panel)}.cta-box strong{display:block;margin-bottom:4px}
+  .list{display:grid;gap:16px;padding:10px 0 60px}
+  .card{display:grid;grid-template-columns:220px 1fr;gap:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent);text-decoration:none}
+  .card .thumb{background:#000 center/cover no-repeat;min-height:150px}.card .body{padding:18px 20px 18px 0}
+  .card h2{font-size:1.2rem;color:var(--text);margin:6px 0 6px;line-height:1.3}.card p{color:var(--muted);font-size:.95rem}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.filters button{font-family:var(--mono);font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.filters button.on{border-color:var(--accent);color:var(--accent)}
+  #lightbox{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.94);display:flex;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}#lightbox[hidden]{display:none}#lightbox img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-family:var(--mono);font-size:.84rem}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1000px}
+  @media(max-width:640px){.card{grid-template-columns:1fr}.card .body{padding:0 18px 18px}.card .thumb{min-height:170px}.pn{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/terminal.css">
+</head>
+<body>
+<div id="progress"></div>
+<div id="lightbox" hidden><img alt=""></div>
+<nav><div class="wrap"><a class="logo" href="/">dual<span>stack</span></a><ul><li><a href="/#projects">projects</a></li><li><a class="on" href="/articles/">articles</a></li><li><a href="/contact/#about">about</a></li><li><a href="/contact/">contact</a></li></ul></div></nav>
+<main class="wrap">
+<header class="hero">
+  <span class="eyebrow">Article</span>
+  <h1>Rebuilding KoreAI: live models, branching chats and share links without a server</h1>
+  <p class="lede">Half of KoreAI's models had been retired and the UI felt dated. Version 1.0 asks providers what exists, keeps every edit as a branch, stores everything in the browser and shares chats through the URL fragment.</p>
+  <div class="meta"><span>by <a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></span><span>10 December 2026</span><span>3 min read</span></div>
+  <div class="tags" style="margin-top:12px"><span class="tag">ai</span><span class="tag">nextjs</span><span class="tag">security</span></div>
+  <div class="cover"><img src="/assets/articles/koreai-artifact-preview.png" alt="KoreAI 1.0 previewing a generated HTML page in the artifact panel"></div>
+</header>
+<article class="post">
+<p>KoreAI started as a small streaming chat front end for NVIDIA&#39;s free models. By December half of its hard-coded models were outdated, some returned errors, and the interface looked like every other weekend project. Version 1.0 is a rewrite. These are the decisions that mattered.</p>
+<h2 id="ask-the-provider-what-exists"><a class="anchor" href="#ask-the-provider-what-exists" aria-hidden="true">#</a>Ask the provider what exists</h2><p>The old code had lists like <code>heavy: [&quot;…&quot;, &quot;openai/gpt-oss-20b&quot;, &quot;z-ai/glm-5.3&quot;]</code>. When NVIDIA retired a model, KoreAI kept offering it until someone noticed.</p>
+<p>Now the server asks each provider&#39;s <code>/models</code> endpoint for the live list, caches it for ten minutes, and drops anything that isn&#39;t a chat model (embeddings, rerankers, safety classifiers, speech). A small table adds friendly names and tags for models I know; anything new still shows up, with tags guessed from its id. A background probe sends each model a tiny request and hides the ones that don&#39;t answer.</p>
+<p>The result: when a model disappears, it disappears from KoreAI too, with no deploy.</p>
+<h2 id="bring-your-own-key-safely"><a class="anchor" href="#bring-your-own-key-safely" aria-hidden="true">#</a>Bring your own key, safely</h2><p>KoreAI 1.0 talks to NVIDIA, OpenAI, Anthropic, OpenRouter and Groq. Visitors can add their own keys, which stay in their browser and go out only with their own requests.</p>
+<p>The requests go through KoreAI&#39;s server, so the obvious risk is a proxy that sends anything anywhere. The rule I chose: <strong>provider base URLs are fixed in the server code and never taken from the request.</strong> A key labelled &quot;OpenAI&quot; can only ever be sent to <code>api.openai.com</code>. Keys are checked for a sane character set and never logged.</p>
+<p>Every provider&#39;s stream is translated into one small event format (<code>text</code>, <code>reasoning</code>, <code>sources</code>, <code>usage</code>, <code>error</code>) before it reaches the browser. The client doesn&#39;t care whether an answer came from an OpenAI-style API or Anthropic&#39;s Messages API. The same layer moves <code>&lt;think&gt;</code> blocks that some models write into the answer over to the reasoning channel, even when the tag is split across two chunks.</p>
+<h2 id="conversations-are-trees"><a class="anchor" href="#conversations-are-trees" aria-hidden="true">#</a>Conversations are trees</h2><p>Editing a message or regenerating an answer used to overwrite. Now each message has a <code>parentId</code>, and the screen shows one branch from the root to a <code>leafId</code>. An edit adds a sibling, so you can flip between versions (<code>&lt; 2 / 3 &gt;</code>) and nothing is lost. &quot;Branch into a new chat&quot; copies one path into a fresh conversation.</p>
+<p>It is a small data structure with a lot of edge cases (switching to an older edit should show <em>that</em> edit&#39;s newest reply), so it got its own unit tests before any UI existed.</p>
+<h2 id="everything-stays-in-the-browser"><a class="anchor" href="#everything-stays-in-the-browser" aria-hidden="true">#</a>Everything stays in the browser</h2><p>Chats, projects and settings now live in IndexedDB instead of localStorage, which matters once people attach images. Old 0.4 workspaces migrate automatically: flat message lists become one-branch trees, the old saved key moves into the new key settings, and old &quot;memories&quot; become custom instructions.</p>
+<h2 id="share-links-without-a-share-server"><a class="anchor" href="#share-links-without-a-share-server" aria-hidden="true">#</a>Share links without a share server</h2><p>I wanted read-only share links but no database. The chat is serialised to JSON, compressed with the browser&#39;s built-in <code>CompressionStream(&quot;deflate-raw&quot;)</code>, base64url-encoded and put <strong>after the <code>#</code></strong> in the link. Browsers never send the fragment to a server, so nothing is uploaded and the link is the only copy. A 5,000-character message compresses to under 400 characters of link.</p>
+<p>The trade-off is honest: anyone with the link can read the chat, long chats make long links, and images are left out.</p>
+<h2 id="artifacts"><a class="anchor" href="#artifacts" aria-hidden="true">#</a>Artifacts</h2><p>Code blocks over 15 lines, and any HTML, SVG or Mermaid block, become cards that open a side panel with Code and Preview tabs. Previews run in an iframe with <code>sandbox=&quot;allow-scripts&quot;</code> and no same-origin access, so a generated page can run its own JavaScript but can&#39;t touch KoreAI or its storage.</p>
+<h2 id="shipping-it"><a class="anchor" href="#shipping-it" aria-hidden="true">#</a>Shipping it</h2><p>78 tests cover the stream parsers, the tree, migration, share links, validation and the request builders. A mock NVIDIA server let me run the whole app in a browser, including a model that answers 404 &quot;end of life&quot;, to check that Auto falls through to the next one.</p>
+<p>The first real-world bug arrived the same day: Auto was slow. That story is in <a href="/articles/auto-mode-was-picking-the-slowest-models/">a follow-up article</a>.</p>
+<p>Source: <a href="https://github.com/Overclocked1999/KoreAI" target="_blank" rel="noopener">github.com/Overclocked1999/KoreAI</a> · Live: <a href="https://kore-ai-lake.vercel.app/" target="_blank" rel="noopener">kore-ai-lake.vercel.app</a></p>
+
+</article>
+<div class="post-foot">
+  <div class="author"><div class="av">O</div><div><strong><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">Overclocked1999</a></strong><br><small style="color:var(--muted)">Developer at NeuroByte Technologies; builds HOLY OMEGA, KoreAI and dualstack-mcp.</small></div></div>
+  <div class="pn"><a href="/articles/auto-mode-was-picking-the-slowest-models/"><small>← older</small>My AI router was picking the slowest models. Measuring fixed it.</a><a class="next" href="/articles/redesigning-my-portfolio-as-a-terminal-session/"><small>newer →</small>Redesigning my portfolio as a terminal session</a></div>
+  <div class="cta-box"><strong>Write for dualstack</strong>Have something on systems, security or infrastructure worth sharing? Articles are Markdown files submitted by pull request. <a href="https://github.com/Overclocked1999/overclocked1999.github.io/blob/main/articles/README.md" target="_blank" rel="noopener">How to contribute →</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io/edit/main/articles/_posts/2026-12-10-rebuilding-koreai-live-models-branching-chats-and-share-links-without-a-server.md" target="_blank" rel="noopener">Suggest an edit to this article</a></div>
+</div>
+</main>
+<div class="sf">
+<style>
+  .sf{position:relative;z-index:1;border-top:1px solid #2e2d2a;background:linear-gradient(180deg,rgba(26,25,23,.6),#141413);color:#9c9a92;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf *{box-sizing:border-box}
+  .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#ecebe6;font-size:1.05rem}
+  .sf-brand span{color:#e0875f}
+  .sf p{margin:8px 0 0;max-width:34ch}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(224,135,95,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#e0875f;text-decoration:none}
+  .sf-open:hover{background:rgba(224,135,95,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#e0875f}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#ecebe6;font-weight:600}
+  .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .sf a{color:#9c9a92;text-decoration:none}
+  .sf a:hover{color:#e0875f;text-decoration:none}
+  .sf-k{color:#6b6961;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #262522;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
+</style>
+<div class="sf-in">
+  <div>
+    <div class="sf-brand">dual<span>stack</span></div>
+    <p>Overclocked1999: systems, security and infrastructure engineer. Greece → California.</p>
+    <a class="sf-open" href="/contact/"><i></i>open to work</a>
+  </div>
+  <div>
+    <h4>Site</h4>
+    <ul>
+      <li><a href="/#projects">Projects</a></li>
+      <li><a href="/articles/">Articles</a></li>
+      <li><a href="/contact/#about">About me</a></li>
+      <li><a href="/contact/#reach">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4>Reach me</h4>
+    <ul>
+      <li><span class="sf-k">mail</span><a href="mailto:overclocked1999@gmail.com">overclocked1999@gmail.com</a></li>
+      <li><span class="sf-k">git</span><a href="https://github.com/Overclocked1999" target="_blank" rel="noopener">github.com/Overclocked1999</a></li>
+      <li><span class="sf-k">chat</span><a href="https://discord.gg/H57wPhjNM" target="_blank" rel="noopener">Discord · the_farlandsman</a></li>
+      <li><span class="sf-k">link</span><a href="https://guns.lol/overclocked1999" target="_blank" rel="noopener">guns.lol/overclocked1999</a></li>
+    </ul>
+  </div>
+</div>
+<div class="sf-bot"><span>© 2026 Overclocked1999</span><span>dualstack.work.gd · served over IPv4 + IPv6</span></div>
+</div>
+<script>
+(()=>{const b=document.getElementById('progress');if(b)addEventListener('scroll',()=>{const h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+document.querySelectorAll('.code').forEach(c=>{const btn=c.querySelector('.copy');btn&&btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').innerText);btn.textContent='copied ✓'}catch{btn.textContent='failed'}setTimeout(()=>btn.textContent='copy',1500)})});
+const lb=document.getElementById('lightbox');if(lb){const im=lb.querySelector('img');document.querySelectorAll('figure .zoom img').forEach(i=>i.parentElement.addEventListener('click',()=>{im.src=i.src;im.alt=i.alt;lb.hidden=false}));lb.addEventListener('click',()=>lb.hidden=true);addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})}
+const f=document.querySelector('.filters');if(f){f.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const tag=t.dataset.tag;document.querySelectorAll('.card').forEach(c=>{c.hidden=!!tag&&!c.dataset.tags.split(',').includes(tag)})})}})();
+</script>
+</body>
+</html>
