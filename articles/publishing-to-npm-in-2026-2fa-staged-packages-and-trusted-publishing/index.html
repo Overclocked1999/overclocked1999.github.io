@@ -14,12 +14,12 @@
 <meta property="og:image" content="https://dualstack.work.gd/assets/articles/npm-trusted-publishing.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root{--bg:#0b0e12;--panel:#11161d;--line:#1f2731;--text:#d7dde4;--muted:#7d8894;--accent:#4ade80;--accent2:#38bdf8;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
+  :root{--bg:#141413;--panel:#1a1917;--line:#2e2d2a;--text:#ecebe6;--muted:#9c9a92;--accent:#e0875f;--accent2:#e0875f;--mono:ui-monospace,"JetBrains Mono","Cascadia Code",Consolas,monospace}
   *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.7}
   a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
   .wrap{max-width:760px;margin:0 auto;padding:0 22px}.wide{max-width:1000px}
-  nav{position:sticky;top:0;z-index:10;background:rgba(11,14,18,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav{position:sticky;top:0;z-index:10;background:rgba(20,20,19,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;max-width:1000px}
   .logo{font-family:var(--mono);font-weight:700;color:var(--text)}.logo span{color:var(--accent)}
   nav ul{list-style:none;display:flex;gap:20px;font-family:var(--mono);font-size:.88rem}nav ul a{color:var(--muted)}nav ul a.on,nav ul a:hover{color:var(--text);text-decoration:none}
@@ -35,13 +35,13 @@
   article.post ul,article.post ol{padding-left:24px}article.post li{margin-bottom:6px}
   article.post h2{font-size:1.45rem;margin:42px 0 14px;letter-spacing:-.01em}article.post h3{font-size:1.15rem;margin:30px 0 10px}
   .anchor{color:var(--line);margin-right:8px;font-family:var(--mono);text-decoration:none}h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
-  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#1a212b;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
-  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c3cad2;background:rgba(74,222,128,.05);border-radius:0 8px 8px 0}
+  article.post :not(pre)>code{font-family:var(--mono);font-size:.88em;background:#222120;border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 16px;color:#c9c7bf;background:rgba(224,135,95,.05);border-radius:0 8px 8px 0}
   hr{border:0;border-top:1px solid var(--line);margin:34px 0}
   table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:.94rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}th{background:var(--panel)}
   figure{margin:26px 0}figure .zoom{display:block;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:zoom-in}figure img{display:block;width:100%}
   figcaption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:8px}
-  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#070a0d;overflow:hidden}
+  .code{margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#1a1917;overflow:hidden}
   .code .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
   .copy{font-family:var(--mono);font-size:.7rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;cursor:pointer}.copy:hover{color:var(--accent);border-color:var(--accent)}
   pre{padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.6}
@@ -61,6 +61,7 @@
   @media(max-width:640px){.card{grid-template-columns:1fr}.card .body{padding:0 18px 18px}.card .thumb{min-height:170px}.pn{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/terminal.css">
 </head>
 <body>
 <div id="progress"></div>
@@ -130,21 +131,21 @@
 </main>
 <div class="sf">
 <style>
-  .sf{position:relative;z-index:1;border-top:1px solid #1f2731;background:linear-gradient(180deg,rgba(17,22,29,.6),#0b0e12);color:#7d8894;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
+  .sf{position:relative;z-index:1;border-top:1px solid #2e2d2a;background:linear-gradient(180deg,rgba(26,25,23,.6),#141413);color:#9c9a92;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.9rem;line-height:1.6}
   .sf *{box-sizing:border-box}
   .sf-in{max-width:1000px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:30px}
-  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#d7dde4;font-size:1.05rem}
-  .sf-brand span{color:#4ade80}
+  .sf-brand{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-weight:700;color:#ecebe6;font-size:1.05rem}
+  .sf-brand span{color:#e0875f}
   .sf p{margin:8px 0 0;max-width:34ch}
-  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(74,222,128,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#4ade80;text-decoration:none}
-  .sf-open:hover{background:rgba(74,222,128,.08);text-decoration:none}
-  .sf-open i{width:7px;height:7px;border-radius:50%;background:#4ade80}
-  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#d7dde4;font-weight:600}
+  .sf-open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:4px 11px;border:1px solid rgba(224,135,95,.4);border-radius:999px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#e0875f;text-decoration:none}
+  .sf-open:hover{background:rgba(224,135,95,.08);text-decoration:none}
+  .sf-open i{width:7px;height:7px;border-radius:50%;background:#e0875f}
+  .sf h4{margin:0 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#ecebe6;font-weight:600}
   .sf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .sf a{color:#7d8894;text-decoration:none}
-  .sf a:hover{color:#38bdf8;text-decoration:none}
-  .sf-k{color:#4b5563;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
-  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #161d26;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+  .sf a{color:#9c9a92;text-decoration:none}
+  .sf a:hover{color:#e0875f;text-decoration:none}
+  .sf-k{color:#6b6961;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;margin-right:6px}
+  .sf-bot{max-width:1000px;margin:0 auto;padding:14px 24px 34px;border-top:1px solid #262522;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
   @media(max-width:700px){.sf-in{grid-template-columns:1fr 1fr}.sf-in>div:first-child{grid-column:1/-1}}
 </style>
 <div class="sf-in">
