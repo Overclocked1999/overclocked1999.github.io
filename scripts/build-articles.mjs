@@ -133,6 +133,7 @@ function page({ title, description, url, image, body, type = "website" }) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico?v=170752cd" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon.png?v=a710ae2a"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=6f8178ae">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
