@@ -315,7 +315,7 @@
     <output id="sh-out" aria-live="polite"></output>
     <div class="status">
       <span>dualstack · main · <span id="net-short">ipv6 …</span></span>
-      <span><a href="articles/feed.xml">rss</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io" target="_blank" rel="noopener">source</a> · built in the terminal with an AI pair</span>
+      <span><a href="articles/feed.xml">rss</a> · <a href="locations/">locations</a> · <a href="https://github.com/Overclocked1999/overclocked1999.github.io" target="_blank" rel="noopener">source</a> · built in the terminal with an AI pair</span>
     </div>
   </footer>
 </div>
@@ -373,7 +373,7 @@
   const out = document.getElementById('sh-out'), cmd = document.getElementById('cmd');
   const go = (url) => { location.href = url; };
   const cmds = {
-    help: () => 'commands: ls projects · cat about.md · skills · articles · contact · github · whoami · clear',
+    help: () => 'commands: ls projects · cat about.md · skills · articles · contact · locations · github · whoami · clear',
     'ls projects': () => (go('#projects'), 'holy-omega/  koreai/  dualstack-mcp/  dualstack-probe/'),
     ls: () => (go('#projects'), 'projects/  articles/  about.md  contact.sh'),
     projects: () => cmds['ls projects'](),
@@ -381,6 +381,7 @@
     about: () => cmds['cat about.md'](),
     skills: () => (go('#skills'), 'jumping to /usr/local/bin'),
     articles: () => (go('articles/'), 'opening articles/…'),
+    locations: () => (go('locations/'), 'opening locations/…'),
     contact: () => (go('#contact'), 'overclocked1999@gmail.com · discord · github'),
     'contact.sh': () => cmds.contact(),
     './contact.sh': () => cmds.contact(),
